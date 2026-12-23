@@ -19,11 +19,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/summary.png" width="240" alt="ULAK özet ve yükseklik profili" />
+  <img src="docs/screenshots/summary-v2.png" width="240" alt="ULAK özet ve yükseklik profili" />
   &nbsp;&nbsp;
-  <img src="docs/screenshots/map-topo.png" width="240" alt="ULAK topoğrafya haritası ve sinyal katmanı" />
+  <img src="docs/screenshots/map-topo-v2.png" width="240" alt="ULAK topoğrafya haritası ve sinyal katmanı" />
   &nbsp;&nbsp;
-  <img src="docs/screenshots/stages-view.png" width="240" alt="ULAK etap kartları" />
+  <img src="docs/screenshots/stages-v2.png" width="240" alt="ULAK etap kartları" />
 </p>
 
 ---
