@@ -81,12 +81,12 @@ function buildInlineElevationSvg(points) {
   for (let i = 0; i < points.length; i += step) sampled.push(points[i]);
   if (sampled[sampled.length - 1] !== points[points.length - 1]) sampled.push(points[points.length - 1]);
 
-  const w = 820;
-  const h = 150;
-  const padL = 42;
-  const padR = 12;
-  const padT = 14;
-  const padB = 24;
+  const w = 680;
+  const h = 220;
+  const padL = 54;
+  const padR = 16;
+  const padT = 18;
+  const padB = 30;
   const startD = sampled[0].distM || 0;
   const endD = sampled[sampled.length - 1].distM || 1;
   const spanD = Math.max(1, endD - startD);
@@ -103,11 +103,11 @@ function buildInlineElevationSvg(points) {
     <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#2b3138" stroke-width="1"/>
     <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#2b3138" stroke-width="1"/>
     <polygon points="${area}" fill="#3d8bfd" fill-opacity="0.16"/>
-    <polyline points="${line}" fill="none" stroke="#3d8bfd" stroke-width="1.8"/>
-    <text x="${padL - 6}" y="${padT + 4}" fill="#9aa3ad" font-size="10" text-anchor="end">${Math.round(maxE)}m</text>
-    <text x="${padL - 6}" y="${h - padB}" fill="#9aa3ad" font-size="10" text-anchor="end">${Math.round(minE)}m</text>
-    <text x="${padL}" y="${h - 7}" fill="#9aa3ad" font-size="10">${(startD / 1000).toFixed(1)} km</text>
-    <text x="${w - padR}" y="${h - 7}" fill="#9aa3ad" font-size="10" text-anchor="end">${(endD / 1000).toFixed(1)} km</text>
+    <polyline points="${line}" fill="none" stroke="#3d8bfd" stroke-width="2" stroke-linejoin="round"/>
+    <text x="${padL - 8}" y="${padT + 5}" fill="#9aa3ad" font-size="13" font-weight="500" text-anchor="end">${Math.round(maxE)}m</text>
+    <text x="${padL - 8}" y="${h - padB + 4}" fill="#9aa3ad" font-size="13" font-weight="500" text-anchor="end">${Math.round(minE)}m</text>
+    <text x="${padL}" y="${h - 8}" fill="#9aa3ad" font-size="13" font-weight="500">${(startD / 1000).toFixed(1)} km</text>
+    <text x="${w - padR}" y="${h - 8}" fill="#9aa3ad" font-size="13" font-weight="500" text-anchor="end">${(endD / 1000).toFixed(1)} km</text>
   </svg>`;
 }
 

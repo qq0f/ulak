@@ -61,6 +61,13 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Apply custom Android launcher icon
+        run: |
+          rm -f android/app/src/main/res/mipmap-*/ic_launcher*.png
+          rm -f android/app/src/main/res/drawable*/ic_launcher_foreground.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
+          cp -r assets/android-res/* android/app/src/main/res/
+
       - name: Configure Android version and signing
         env:
           VERSION_NAME: ${{ steps.version.outputs.name }}

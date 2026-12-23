@@ -8,6 +8,7 @@ const outDir = path.join(root, 'www');
 
 const copyList = [
   'index.html',
+  'favicon.svg',
   'styles.css',
   'src',
   'data/tr-pois.json',

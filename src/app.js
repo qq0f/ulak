@@ -204,12 +204,22 @@ function showBriefingView() {
 
 function buildElevationSvgFromPoints(pts, stages = [], label = '') {
   if (!pts || pts.length < 2) return '';
-  const w = 880;
-  const h = 190;
-  const padL = 44;
-  const padR = 14;
-  const padT = 16;
-  const padB = 28;
+  const compact = typeof window !== 'undefined' && window.innerWidth <= 640;
+  const baseW = compact ? 440 : 840;
+  const h = compact ? 232 : 240;
+  const padL = compact ? 56 : 58;
+  const padR = compact ? 16 : 18;
+  const padT = 36;
+  const padB = 34;
+  const axisFont = compact ? 13 : 12;
+  const stageFont = compact ? 12 : 11;
+  const strokeW = compact ? 2.2 : 2.0;
+
+  const minStageStep = compact ? 52 : 48;
+  const w = stages.length > 6 ? Math.max(baseW, padL + padR + stages.length * minStageStep) : baseW;
+  const scrollable = w > baseW;
+  const svgStyle = scrollable ? ` style="min-width:${Math.round(w * (compact ? 0.78 : 1))}px"` : '';
+
   const startD = pts[0].distM;
   const endD = pts[pts.length - 1].distM;
   const spanD = Math.max(1, endD - startD);
@@ -224,32 +234,59 @@ function buildElevationSvgFromPoints(pts, stages = [], label = '') {
   const linePts = pts.map((p) => `${x(p.distM).toFixed(1)},${y(p.ele ?? 0).toFixed(1)}`).join(' ');
   const areaPts = `${padL},${h - padB} ${linePts} ${w - padR},${h - padB}`;
 
+  let lastLabelX = -Infinity;
+  let row = 0;
   const stageLines = stages
     .slice(0, -1)
     .map((st) => {
-      const sx = x(st.endM).toFixed(1);
-      return `<line x1="${sx}" y1="${padT}" x2="${sx}" y2="${h - padB}" stroke="var(--warn)" stroke-dasharray="4 3" stroke-width="1"/>
-        <text x="${sx}" y="${padT - 4}" fill="var(--warn)" font-size="10" text-anchor="middle">E${st.number}</text>`;
+      const sx = x(st.endM);
+      const sxStr = sx.toFixed(1);
+      const tag = `E${st.number}`;
+      const pillW = Math.max(26, tag.length * (compact ? 8.5 : 8) + 10);
+      let pillY = 4;
+      if (sx - lastLabelX < 34) {
+        row = row === 0 ? 1 : 0;
+        pillY = row === 1 ? 19 : 4;
+      } else {
+        row = 0;
+      }
+      lastLabelX = sx;
+      const pillX = Math.max(padL, Math.min(w - padR - pillW, sx - pillW / 2));
+      return `<line x1="${sxStr}" y1="${padT}" x2="${sxStr}" y2="${h - padB}" stroke="var(--warn)" stroke-dasharray="4 3" stroke-width="1.2" stroke-opacity="0.8"/>
+        <rect x="${pillX.toFixed(1)}" y="${pillY}" width="${pillW.toFixed(1)}" height="17" rx="4" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="0.9"/>
+        <text x="${(pillX + pillW / 2).toFixed(1)}" y="${(pillY + 12.5).toFixed(1)}" fill="var(--warn)" font-size="${stageFont}" font-weight="600" text-anchor="middle">${tag}</text>`;
     })
     .join('');
 
   const midE = Math.round(minE + rangeE / 2);
   const midD = (startD + endD) / 2;
+  const metaParts = [
+    `<span>Min <strong>${Math.round(minE)} m</strong></span>`,
+    `<span>Max <strong>${Math.round(maxE)} m</strong></span>`,
+  ];
+  if (stages.length > 1) {
+    metaParts.push(`<span><strong>${stages.length}</strong> ${esc(i18n.t('stageLabel').toLowerCase())}</span>`);
+  }
+  if (scrollable) {
+    metaParts.push(`<span class="elev-scroll-hint">↔</span>`);
+  }
+
   return `
+  <div class="elev-meta">${metaParts.join('')}</div>
   <div class="chart-box">
-    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label || i18n.t('elevProfileTitle'))}">
+    <svg viewBox="0 0 ${w} ${h}"${svgStyle} role="img" aria-label="${esc(label || i18n.t('elevProfileTitle'))}">
       <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="var(--border)" stroke-width="1"/>
       <line x1="${padL}" y1="${y(midE).toFixed(1)}" x2="${w - padR}" y2="${y(midE).toFixed(1)}" stroke="var(--border)" stroke-dasharray="2 3" stroke-width="1"/>
       <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="var(--border)" stroke-width="1"/>
-      <polygon points="${areaPts}" fill="var(--accent)" fill-opacity="0.14"/>
-      <polyline points="${linePts}" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+      <polygon points="${areaPts}" fill="var(--accent)" fill-opacity="0.16"/>
+      <polyline points="${linePts}" fill="none" stroke="var(--accent)" stroke-width="${strokeW}" stroke-linejoin="round"/>
       ${stageLines}
-      <text x="${padL - 6}" y="${padT + 4}" fill="var(--text-muted)" font-size="10" text-anchor="end">${Math.round(maxE)}m</text>
-      <text x="${padL - 6}" y="${y(midE).toFixed(1)}" fill="var(--text-muted)" font-size="10" text-anchor="end">${midE}m</text>
-      <text x="${padL - 6}" y="${h - padB}" fill="var(--text-muted)" font-size="10" text-anchor="end">${Math.round(minE)}m</text>
-      <text x="${padL}" y="${h - 8}" fill="var(--text-muted)" font-size="10">${(startD / 1000).toFixed(1)} km</text>
-      <text x="${(w - padR + padL) / 2}" y="${h - 8}" fill="var(--text-muted)" font-size="10" text-anchor="middle">${(midD / 1000).toFixed(1)} km</text>
-      <text x="${w - padR}" y="${h - 8}" fill="var(--text-muted)" font-size="10" text-anchor="end">${(endD / 1000).toFixed(1)} km</text>
+      <text x="${padL - 8}" y="${padT + 4}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="end">${Math.round(maxE)}m</text>
+      <text x="${padL - 8}" y="${(y(midE) + 4).toFixed(1)}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="end">${midE}m</text>
+      <text x="${padL - 8}" y="${h - padB + 4}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="end">${Math.round(minE)}m</text>
+      <text x="${padL}" y="${h - 10}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500">${(startD / 1000).toFixed(1)} km</text>
+      <text x="${(w - padR + padL) / 2}" y="${h - 10}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="middle">${(midD / 1000).toFixed(1)} km</text>
+      <text x="${w - padR}" y="${h - 10}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="end">${(endD / 1000).toFixed(1)} km</text>
     </svg>
   </div>`;
 }
@@ -389,8 +426,8 @@ function renderStageDetail(b, st) {
         <div class="metric-card"><div class="metric-label">${esc(i18n.t('carryL'))}</div><div class="metric-val water">${st.waterCarry.suggestedL.toFixed(1)} L</div></div>
       </div>
       <div class="stage-stats">
-        <div><div class="stat-k">${esc(i18n.t('daylightLabel'))}</div><div class="stat-v">${st.sun.sunrise}–${st.sun.sunset}${st.sun.tzLabel ? ` (${esc(st.sun.tzLabel)})` : ''} (${esc(i18n.t('civilDusk'))}: ${st.sun.civilDusk})</div></div>
-        <div><div class="stat-k">${esc(i18n.t('endPoint'))}</div><div class="stat-v">${esc(st.anchor.name ? `${st.anchor.name} · ` : '')}${esc(anchorLabel(st.anchor.type))}</div></div>
+        <div class="stat-wide"><div class="stat-k">${esc(i18n.t('daylightLabel'))}</div><div class="stat-v">${st.sun.sunrise}–${st.sun.sunset}${st.sun.tzLabel ? ` (${esc(st.sun.tzLabel)})` : ''} (${esc(i18n.t('civilDusk'))}: ${st.sun.civilDusk})</div></div>
+        <div class="stat-wide"><div class="stat-k">${esc(i18n.t('endPoint'))}</div><div class="stat-v">${esc(st.anchor.name ? `${st.anchor.name} · ` : '')}${esc(anchorLabel(st.anchor.type))}</div></div>
         <div><div class="stat-k">${esc(i18n.t('nearestRoad'))}</div><div class="stat-v">${st.bailout ? `${st.bailout.name || ''} (${st.bailout.offsetM} m)`.trim() : '—'}</div></div>
         <div><div class="stat-k">${esc(i18n.t('waterFormulaTitle'))}</div><div class="stat-v small">${st.waterCarry.baseL} L + ${st.waterCarry.climbBonusL} L (+%20)</div></div>
       </div>
@@ -449,8 +486,8 @@ function renderStagesTab(b) {
           <div><div class="stat-k">${esc(i18n.t('ascent'))} / ${esc(i18n.t('descent'))}</div><div class="stat-v">+${st.ascentM} / -${st.descentM} m</div></div>
           <div><div class="stat-k">${esc(i18n.t('duration'))}</div><div class="stat-v">${st.hours} ${esc(i18n.t('hrUnit'))}</div></div>
           <div><div class="stat-k">${esc(i18n.t('carryL'))}</div><div class="stat-v">${st.waterCarry.suggestedL.toFixed(1)} L</div></div>
-          <div><div class="stat-k">${esc(i18n.t('daylightLabel'))}</div><div class="stat-v">${st.sun.sunrise}–${st.sun.sunset}${st.sun.tzLabel ? ` (${esc(st.sun.tzLabel)})` : ''} (${esc(i18n.t('civilDusk'))}: ${st.sun.civilDusk})</div></div>
-          <div><div class="stat-k">${esc(i18n.t('endPoint'))}</div><div class="stat-v">${esc(st.anchor.name ? `${st.anchor.name} · ` : '')}${esc(anchorLabel(st.anchor.type))}</div></div>
+          <div class="stat-wide"><div class="stat-k">${esc(i18n.t('daylightLabel'))}</div><div class="stat-v">${st.sun.sunrise}–${st.sun.sunset}${st.sun.tzLabel ? ` (${esc(st.sun.tzLabel)})` : ''} (${esc(i18n.t('civilDusk'))}: ${st.sun.civilDusk})</div></div>
+          <div class="stat-wide"><div class="stat-k">${esc(i18n.t('endPoint'))}</div><div class="stat-v">${esc(st.anchor.name ? `${st.anchor.name} · ` : '')}${esc(anchorLabel(st.anchor.type))}</div></div>
           <div><div class="stat-k">${esc(i18n.t('nearestRoad'))}</div><div class="stat-v">${st.bailout ? `${st.bailout.offsetM} m` : '—'}</div></div>
         </div>
         <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">
