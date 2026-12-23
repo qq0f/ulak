@@ -5,6 +5,11 @@
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-pill: 999px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-ime: 0px;
 }
 
 :root[data-theme="dark"] {
@@ -62,6 +67,12 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: var(--safe-ime);
+}
+
 .topbar {
   position: sticky;
   top: 0;
@@ -71,7 +82,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+  padding: calc(12px + var(--safe-top)) calc(20px + var(--safe-right)) 12px calc(20px + var(--safe-left));
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
@@ -113,7 +124,7 @@ html, body {
 .container {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 20px 16px 40px;
+  padding: 20px calc(16px + var(--safe-right)) 40px calc(16px + var(--safe-left));
 }
 
 .panel {
@@ -768,7 +779,7 @@ th {
 .footer {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  padding: 16px calc(16px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(16px + var(--safe-left));
   border-top: 1px solid var(--border);
   color: var(--text-muted);
   font-size: 12px;
@@ -823,7 +834,7 @@ th {
 @media (max-width: 640px) {
   .topbar {
     flex-wrap: nowrap;
-    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
     gap: 8px;
   }
   .topbar-actions {
@@ -834,7 +845,7 @@ th {
     display: none;
   }
   .container {
-    padding: 12px 12px 32px;
+    padding: 12px calc(12px + var(--safe-right)) 32px calc(12px + var(--safe-left));
   }
   .panel {
     padding: 14px;

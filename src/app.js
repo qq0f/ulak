@@ -70,6 +70,13 @@ function esc(str) {
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', state.theme);
   els.themeToggle.textContent = state.theme === 'dark' ? i18n.t('themeLight') : i18n.t('themeDark');
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', state.theme === 'dark' ? '#14181e' : '#ffffff');
+  }
+  try {
+    window.UlakSystemUI?.setLightBars?.(state.theme === 'light');
+  } catch {}
 }
 
 function applyI18n() {

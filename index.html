@@ -3,9 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#14181e">
   <title>ULAK — Offline Route Briefing</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    window.__ulakApplyInsets = function (t, r, b, l, ime) {
+      var root = document.documentElement.style;
+      root.setProperty('--safe-top', 'max(env(safe-area-inset-top, 0px), ' + (Number(t) || 0) + 'px)');
+      root.setProperty('--safe-right', 'max(env(safe-area-inset-right, 0px), ' + (Number(r) || 0) + 'px)');
+      root.setProperty('--safe-bottom', 'max(env(safe-area-inset-bottom, 0px), ' + (Number(b) || 0) + 'px)');
+      root.setProperty('--safe-left', 'max(env(safe-area-inset-left, 0px), ' + (Number(l) || 0) + 'px)');
+      root.setProperty('--safe-ime', (Number(ime) || 0) + 'px');
+    };
+    try {
+      if (window.UlakSystemUI && typeof window.UlakSystemUI.getInsets === 'function') {
+        var raw = String(window.UlakSystemUI.getInsets() || '').split(',');
+        if (raw.length >= 4) {
+          window.__ulakApplyInsets(raw[0], raw[1], raw[2], raw[3], raw[4] || 0);
+        }
+      }
+    } catch (_) {}
+  </script>
 </head>
 <body>
   <header class="topbar">

@@ -69,6 +69,31 @@ jobs:
           rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
           cp -r assets/android-res/* android/app/src/main/res/
 
+      - name: Configure Android edge-to-edge fullscreen
+        run: |
+          MAIN_DIR="android/app/src/main/java/io/github/qq0f/ulak"
+          test -d "${MAIN_DIR}"
+          cp assets/android-src/MainActivity.java "${MAIN_DIR}/MainActivity.java"
+          python3 - <<'PY'
+          import pathlib, re
+          sp = pathlib.Path("android/app/src/main/res/values/styles.xml")
+          txt = sp.read_text()
+          inject = (
+              '        <item name="android:windowBackground">@color/ic_launcher_background</item>\n'
+              '        <item name="android:statusBarColor">@android:color/transparent</item>\n'
+              '        <item name="android:navigationBarColor">@android:color/transparent</item>\n'
+          )
+          pattern = re.compile(
+              r'(<style\s+name="AppTheme\.NoActionBar"[^>]*>)(.*?)(</style>)',
+              re.DOTALL,
+          )
+          new_txt, count = pattern.subn(lambda m: m.group(1) + m.group(2).rstrip() + "\n" + inject + "    " + m.group(3), txt, count=1)
+          if count != 1:
+              raise SystemExit(f"Expected 1 AppTheme.NoActionBar block in {sp}, matched {count}")
+          sp.write_text(new_txt)
+          print(f"Updated {sp} for edge-to-edge fullscreen")
+          PY
+
       - name: Configure Android version and signing
         env:
           VERSION_NAME: ${{ steps.version.outputs.name }}
