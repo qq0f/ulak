@@ -21,9 +21,9 @@
 <p align="center">
   <img src="docs/screenshots/summary.png" width="240" alt="ULAK özet ve yükseklik profili" />
   &nbsp;&nbsp;
-  <img src="docs/screenshots/map.png" width="240" alt="ULAK etkileşimli harita ve sinyal katmanı" />
+  <img src="docs/screenshots/map-topo.png" width="240" alt="ULAK topoğrafya haritası ve sinyal katmanı" />
   &nbsp;&nbsp;
-  <img src="docs/screenshots/stages.png" width="240" alt="ULAK etap kartları" />
+  <img src="docs/screenshots/stages-view.png" width="240" alt="ULAK etap kartları" />
 </p>
 
 ---
