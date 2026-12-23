@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/qq0f/ulak/releases/latest"><img src="https://img.shields.io/github/v/release/qq0f/ulak?color=4c93ff" alt="Latest Release" /></a>
   <a href="https://github.com/qq0f/ulak/actions/workflows/build-apk.yml"><img src="https://github.com/qq0f/ulak/actions/workflows/build-apk.yml/badge.svg" alt="Build Android APK" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Web-lightgrey.svg" alt="Platform" />
@@ -47,8 +48,7 @@ Hesap, analitik ve telemetri yoktur. Rota dosyaları cihazdan dışarı çıkmaz
 
 ### Android APK İndir
 
-- **Releases:** Yayınlanan sürümleri [GitHub Releases](https://github.com/qq0f/ulak/releases) sayfasından `.apk` olarak indirebilirsiniz.
-- **Güncel derleme (Actions):** En son yeşil koşuyu [Actions → Build Android APK](https://github.com/qq0f/ulak/actions/workflows/build-apk.yml) altında açıp **Artifacts** bölümünden `ulak-1.0.0-debug.apk` dosyasını indirin.
+En güncel imzalı sürümü (**`ulak-1.0.0.apk` · 5.4 MB**) doğrudan [GitHub Releases](https://github.com/qq0f/ulak/releases/latest) sayfasından indirip kurabilirsiniz.
 
 ### Web'de Çalıştır
 
@@ -98,8 +98,7 @@ No accounts, no analytics, no telemetry. Track files stay on your device. Export
 
 ### Download Android APK
 
-- **Releases:** Download tagged builds directly from [GitHub Releases](https://github.com/qq0f/ulak/releases).
-- **Latest CI build:** Open the latest green run in [Actions → Build Android APK](https://github.com/qq0f/ulak/actions/workflows/build-apk.yml) and download `ulak-1.0.0-debug.apk` from **Artifacts**.
+Download the latest signed build (**`ulak-1.0.0.apk` · 5.4 MB**) directly from [GitHub Releases](https://github.com/qq0f/ulak/releases/latest).
 
 ### Run Locally (Web)
 
