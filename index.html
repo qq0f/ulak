@@ -32,7 +32,7 @@
           <path d="M12 16V4m0 0l-4 4m4-4l4 4"/>
           <path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/>
         </svg>
-        <p class="drop-title" data-i18n="dropTitle">GPX veya KML dosyasını seç veya buraya bırak</p>
+        <p class="drop-title" data-i18n="dropTitle">GPX veya KML dosyası seç</p>
         <p class="muted small" data-i18n="dropHint">.gpx ve .kml dosyaları işlenir. Tüm analiz tarayıcıda / cihazda yapılır.</p>
         <div class="btn-row">
           <label class="btn btn-primary">
@@ -42,18 +42,17 @@
           <button id="sampleBtn" class="btn" type="button" data-i18n="loadSample">Örnek rota (Likya ~24 km)</button>
         </div>
         <div id="selectedFileInfo" class="selected-file muted small hidden"></div>
-      </div>
-
-      <div class="panel action-panel">
-        <div class="btn-row action-row">
-          <button id="runBtn" class="btn btn-primary" type="button" disabled data-i18n="runAnalysis">Brifingi oluştur</button>
-          <button id="cancelBtn" class="btn hidden" type="button" data-i18n="cancel">İptal</button>
+        <div class="dropzone-action">
+          <div class="btn-row action-row">
+            <button id="runBtn" class="btn btn-primary" type="button" disabled data-i18n="runAnalysis">Brifingi oluştur</button>
+            <button id="cancelBtn" class="btn hidden" type="button" data-i18n="cancel">İptal</button>
+          </div>
+          <div id="progressArea" class="progress-area hidden">
+            <div id="progressText" class="small muted"></div>
+            <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+          </div>
+          <div id="errorBox" class="alert alert-danger hidden"></div>
         </div>
-        <div id="progressArea" class="progress-area hidden">
-          <div id="progressText" class="small muted"></div>
-          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
-        </div>
-        <div id="errorBox" class="alert alert-danger hidden"></div>
       </div>
 
       <details class="panel options-details">
@@ -99,27 +98,31 @@
     <!-- Briefing View -->
     <section id="briefingView" class="hidden">
       <div class="briefing-header">
-        <div>
-          <h1 id="routeTitle" class="route-title"></h1>
-          <div id="routeMeta" class="small muted"></div>
+        <div class="briefing-title-row">
+          <div>
+            <h1 id="routeTitle" class="route-title"></h1>
+            <div id="routeMeta" class="small muted"></div>
+          </div>
+          <button id="newRouteBtn" class="btn btn-sm" type="button" data-i18n="newRoute">Yeni rota</button>
         </div>
-        <div class="btn-row">
-          <button id="newRouteBtn" class="btn" type="button" data-i18n="newRoute">Yeni rota</button>
-          <button id="exportGpxBtn" class="btn" type="button" data-i18n="exportGpx">enriched.gpx indir</button>
-          <button id="exportHtmlBtn" class="btn btn-primary" type="button" data-i18n="exportHtml">Offline HTML indir</button>
+        <div class="briefing-export-row">
+          <button id="exportGpxBtn" class="btn btn-sm" type="button" data-i18n="exportGpx">enriched.gpx indir</button>
+          <button id="exportHtmlBtn" class="btn btn-primary btn-sm" type="button" data-i18n="exportHtml">Offline HTML indir</button>
         </div>
       </div>
 
       <div id="statusBanners"></div>
 
-      <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="summary" type="button" data-i18n="tabSummary">Özet</button>
-        <button class="tab" data-tab="map" type="button" data-i18n="tabMap">Harita</button>
-        <button class="tab" data-tab="stages" type="button" data-i18n="tabStages">Etaplar</button>
-        <button class="tab" data-tab="water" type="button" data-i18n="tabWater">Su &amp; Kamp</button>
-        <button class="tab" data-tab="signal" type="button" data-i18n="tabSignal">Sinyal</button>
-        <button class="tab" data-tab="pois" type="button" data-i18n="tabPois">Noktalar (POI)</button>
-      </nav>
+      <div class="tabs-wrap">
+        <nav class="tabs" role="tablist">
+          <button class="tab active" data-tab="summary" type="button" data-i18n="tabSummary">Özet</button>
+          <button class="tab" data-tab="map" type="button" data-i18n="tabMap">Harita</button>
+          <button class="tab" data-tab="stages" type="button" data-i18n="tabStages">Etaplar</button>
+          <button class="tab" data-tab="water" type="button" data-i18n="tabWater">Su &amp; Kamp</button>
+          <button class="tab" data-tab="signal" type="button" data-i18n="tabSignal">Sinyal</button>
+          <button class="tab" data-tab="pois" type="button" data-i18n="tabPois">Noktalar (POI)</button>
+        </nav>
+      </div>
 
       <div id="tabContent" class="tab-content"></div>
     </section>

@@ -135,8 +135,25 @@ html, body {
 
 .dropzone {
   text-align: center;
-  padding: 32px 18px;
+  padding: 28px 18px 18px;
   border-style: dashed;
+}
+
+.dropzone-action {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+.dropzone-action .action-row {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+}
+
+.dropzone-action #runBtn {
+  flex: 1;
 }
 
 .dropzone.drag-over {
@@ -316,16 +333,39 @@ select:focus {
 .briefing-header {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.briefing-title-row {
+  display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 10px;
+  flex: 1 1 260px;
+}
+
+.briefing-title-row #newRouteBtn {
+  flex-shrink: 0;
+}
+
+.briefing-export-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .route-title {
   margin: 0 0 2px;
   font-size: 20px;
   font-weight: 600;
+}
+
+.tabs-wrap {
+  position: relative;
+  margin: 12px 0 14px;
 }
 
 .tabs {
@@ -338,7 +378,7 @@ select:focus {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 4px;
-  margin: 14px 0 16px;
+  margin: 0;
   gap: 4px;
 }
 .tabs::-webkit-scrollbar {
@@ -424,7 +464,35 @@ select:focus {
   color: var(--text-muted);
 }
 
+.elev-scroll-layout {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+.elev-y-axis {
+  position: relative;
+  flex: 0 0 48px;
+  padding-right: 6px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-right: 1px solid var(--border);
+  pointer-events: none;
+}
+
+.elev-y-axis span {
+  position: absolute;
+  right: 6px;
+  transform: translateY(-50%);
+  line-height: 1;
+  white-space: nowrap;
+}
+
 .chart-box {
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -602,6 +670,7 @@ th {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-height: 0;
 }
 
 .saved-item {
@@ -772,16 +841,20 @@ th {
     margin-bottom: 12px;
   }
   .dropzone {
-    padding: 24px 14px;
+    padding: 22px 14px 14px;
   }
-  .dropzone .btn-row {
+  .dropzone > .btn-row {
     display: grid;
     grid-template-columns: 1fr;
     gap: 8px;
     width: 100%;
   }
-  .dropzone .btn-row .btn {
+  .dropzone > .btn-row .btn {
     width: 100%;
+  }
+  .dropzone-action {
+    margin-top: 14px;
+    padding-top: 12px;
   }
   .action-panel {
     padding: 12px 14px;
@@ -791,23 +864,43 @@ th {
     width: 100%;
     gap: 8px;
   }
-  .action-panel #runBtn {
+  .action-panel #runBtn,
+  .dropzone-action #runBtn {
     width: 100%;
     flex: 1;
   }
   .briefing-header {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 8px;
   }
-  .briefing-header .btn-row {
+  .briefing-title-row {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+  .briefing-export-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     width: 100%;
     gap: 8px;
   }
-  .briefing-header #exportHtmlBtn {
-    grid-column: 1 / -1;
+  .briefing-export-row .btn {
+    width: 100%;
+  }
+  .tabs {
+    padding-right: 28px;
+  }
+  .tabs-wrap::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    width: 34px;
+    border-top-right-radius: calc(var(--radius-md) - 1px);
+    border-bottom-right-radius: calc(var(--radius-md) - 1px);
+    background: linear-gradient(to right, transparent, var(--surface) 82%);
+    pointer-events: none;
   }
   .metrics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

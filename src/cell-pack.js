@@ -77,11 +77,10 @@ export function getRequiredTileKeys(points, tileDeg = 4, padDeg = 0.12) {
 }
 
 async function loadManifest(signal = null) {
-  if (cachedManifest !== undefined) return cachedManifest;
+  if (cachedManifest) return cachedManifest;
   try {
     const resp = await fetch(MANIFEST_URL, { signal });
     if (!resp.ok) {
-      cachedManifest = null;
       return null;
     }
     const data = await resp.json();
@@ -95,7 +94,6 @@ async function loadManifest(signal = null) {
   } catch (err) {
     if (err?.name === 'AbortError') throw new Error('ABORTED');
   }
-  cachedManifest = null;
   return null;
 }
 
@@ -139,8 +137,24 @@ export function queryTrCellPack(points, cells, { padDeg = 0.12 } = {}) {
  * Lazy-load only the global 4x4 cell tiles intersecting the route (zero 404s via manifest).
  * Falls back transparently to legacy `data/tr-cells.json` if tiles are absent.
  */
-export async function loadGlobalCellTowers(points, { padDeg = 0.12, signal = null } = {}) {
+export async function loadGlobalCellTowers(
+  points,
+  { padDeg = 0.12, signal = null, allowOnline = true, preferLocalTr = false } = {}
+) {
   if (!points || points.length === 0) return null;
+
+  // Prefer bundled TR dataset directly so Turkey routes make zero remote tile requests.
+  if (preferLocalTr) {
+    const legacy = await loadTrCellPack(signal);
+    if (legacy) return queryTrCellPack(points, legacy, { padDeg });
+  }
+
+  const isRemoteBase = /^https?:\/\//i.test(CELLS_BASE);
+  if (!allowOnline && isRemoteBase) {
+    const legacy = await loadTrCellPack(signal);
+    return legacy ? queryTrCellPack(points, legacy, { padDeg }) : null;
+  }
+
   const manifest = await loadManifest(signal);
   if (manifest) {
     const needed = getRequiredTileKeys(points, manifest.tileDeg, padDeg).filter((k) =>

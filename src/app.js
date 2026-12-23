@@ -100,11 +100,14 @@ function formatSignalReasons(reasons) {
 function updateOptionsSummary() {
   if (!els.optionsSummaryText) return;
   const hrs = els.targetHoursInput?.value || '6';
-  const tempMap = { cool: 'Serin', mild: 'Ilıman', hot: 'Sıcak' };
-  const tempMapEn = { cool: 'Cool', mild: 'Mild', hot: 'Hot' };
   const tVal = els.tempProfileInput?.value || 'mild';
-  const tempLabel = state.lang === 'en' ? tempMapEn[tVal] || tVal : tempMap[tVal] || tVal;
-  const modeLabel = els.onlineFetchInput?.checked ? 'Online' : 'Offline';
+  const tempKeyMap = {
+    cool: 'tempCoolShort',
+    mild: 'tempMildShort',
+    hot: 'tempHotShort',
+  };
+  const tempLabel = i18n.t(tempKeyMap[tVal] || 'tempMildShort');
+  const modeLabel = els.onlineFetchInput?.checked ? i18n.t('modeOnline') : i18n.t('modeOffline');
   els.optionsSummaryText.textContent = `${hrs} ${i18n.t('hrUnit')} · ${tempLabel} · ${modeLabel}`;
 }
 
@@ -169,7 +172,10 @@ async function renderSavedList() {
         state.showOperatorFilter = inTr;
         state.signalOperator = found.signal?.operator || 'all';
         showBriefingView();
-        loadGlobalCellTowers(found.points || [])
+        loadGlobalCellTowers(found.points || [], {
+          allowOnline: els.onlineFetchInput?.checked ?? true,
+          preferLocalTr: inTr,
+        })
           .then((loaded) => {
             if (state.briefing?.id !== found.id) return;
             state.cellTowers = loaded;
@@ -191,6 +197,8 @@ async function renderSavedList() {
 }
 
 function showInputView() {
+  mapController?.destroy?.();
+  mapController = null;
   els.inputView.classList.remove('hidden');
   els.briefingView.classList.add('hidden');
   renderSavedList();
@@ -207,7 +215,6 @@ function buildElevationSvgFromPoints(pts, stages = [], label = '') {
   const compact = typeof window !== 'undefined' && window.innerWidth <= 640;
   const baseW = compact ? 440 : 840;
   const h = compact ? 232 : 240;
-  const padL = compact ? 56 : 58;
   const padR = compact ? 16 : 18;
   const padT = 36;
   const padB = 34;
@@ -216,9 +223,10 @@ function buildElevationSvgFromPoints(pts, stages = [], label = '') {
   const strokeW = compact ? 2.2 : 2.0;
 
   const minStageStep = compact ? 52 : 48;
-  const w = stages.length > 6 ? Math.max(baseW, padL + padR + stages.length * minStageStep) : baseW;
-  const scrollable = w > baseW;
-  const svgStyle = scrollable ? ` style="min-width:${Math.round(w * (compact ? 0.78 : 1))}px"` : '';
+  const scrollable = stages.length > 6;
+  const padL = scrollable ? 14 : compact ? 56 : 58;
+  const w = scrollable ? Math.max(baseW, padL + padR + stages.length * minStageStep) : baseW;
+  const svgStyle = scrollable ? ` style="min-width:${Math.round(w * (compact ? 0.86 : 1))}px"` : '';
 
   const startD = pts[0].distM;
   const endD = pts[pts.length - 1].distM;
@@ -259,7 +267,24 @@ function buildElevationSvgFromPoints(pts, stages = [], label = '') {
     .join('');
 
   const midE = Math.round(minE + rangeE / 2);
-  const midD = (startD + endD) / 2;
+  const tickCount = scrollable ? Math.max(4, Math.round(w / 140)) : 3;
+  const xTicks = [];
+  for (let i = 0; i < tickCount; i++) {
+    const frac = tickCount === 1 ? 0 : i / (tickCount - 1);
+    const dVal = startD + frac * (endD - startD);
+    const tx = x(dVal);
+    const anchor = i === 0 ? 'start' : i === tickCount - 1 ? 'end' : 'middle';
+    xTicks.push(
+      `<text x="${tx.toFixed(1)}" y="${h - 10}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="${anchor}">${(dVal / 1000).toFixed(1)} km</text>`
+    );
+  }
+
+  const inlineYLabels = scrollable
+    ? ''
+    : `<text x="${padL - 8}" y="${padT + 4}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="end">${Math.round(maxE)}m</text>
+      <text x="${padL - 8}" y="${(y(midE) + 4).toFixed(1)}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="end">${midE}m</text>
+      <text x="${padL - 8}" y="${h - padB + 4}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="end">${Math.round(minE)}m</text>`;
+
   const metaParts = [
     `<span>Min <strong>${Math.round(minE)} m</strong></span>`,
     `<span>Max <strong>${Math.round(maxE)} m</strong></span>`,
@@ -271,24 +296,35 @@ function buildElevationSvgFromPoints(pts, stages = [], label = '') {
     metaParts.push(`<span class="elev-scroll-hint">↔</span>`);
   }
 
-  return `
-  <div class="elev-meta">${metaParts.join('')}</div>
-  <div class="chart-box">
-    <svg viewBox="0 0 ${w} ${h}"${svgStyle} role="img" aria-label="${esc(label || i18n.t('elevProfileTitle'))}">
+  const svgMarkup = `<svg viewBox="0 0 ${w} ${h}"${svgStyle} role="img" aria-label="${esc(label || i18n.t('elevProfileTitle'))}">
       <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="var(--border)" stroke-width="1"/>
       <line x1="${padL}" y1="${y(midE).toFixed(1)}" x2="${w - padR}" y2="${y(midE).toFixed(1)}" stroke="var(--border)" stroke-dasharray="2 3" stroke-width="1"/>
       <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="var(--border)" stroke-width="1"/>
       <polygon points="${areaPts}" fill="var(--accent)" fill-opacity="0.16"/>
       <polyline points="${linePts}" fill="none" stroke="var(--accent)" stroke-width="${strokeW}" stroke-linejoin="round"/>
       ${stageLines}
-      <text x="${padL - 8}" y="${padT + 4}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="end">${Math.round(maxE)}m</text>
-      <text x="${padL - 8}" y="${(y(midE) + 4).toFixed(1)}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="end">${midE}m</text>
-      <text x="${padL - 8}" y="${h - padB + 4}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="end">${Math.round(minE)}m</text>
-      <text x="${padL}" y="${h - 10}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500">${(startD / 1000).toFixed(1)} km</text>
-      <text x="${(w - padR + padL) / 2}" y="${h - 10}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="middle">${(midD / 1000).toFixed(1)} km</text>
-      <text x="${w - padR}" y="${h - 10}" fill="var(--text-muted)" font-size="${axisFont}" font-weight="500" text-anchor="end">${(endD / 1000).toFixed(1)} km</text>
-    </svg>
+      ${inlineYLabels}
+      ${xTicks.join('')}
+    </svg>`;
+
+  if (scrollable) {
+    const topPct = (padT / h) * 100;
+    const botPct = (padB / h) * 100;
+    return `
+  <div class="elev-meta">${metaParts.join('')}</div>
+  <div class="elev-scroll-layout">
+    <div class="elev-y-axis" style="padding-top:${((padT - 8) / h * 100).toFixed(1)}%;padding-bottom:${((padB - 8) / h * 100).toFixed(1)}%;" aria-hidden="true">
+      <span style="top:${topPct.toFixed(1)}%">${Math.round(maxE)}m</span>
+      <span style="top:${((padT + (h - padT - padB) / 2) / h * 100).toFixed(1)}%">${midE}m</span>
+      <span style="top:${(100 - botPct).toFixed(1)}%">${Math.round(minE)}m</span>
+    </div>
+    <div class="chart-box">${svgMarkup}</div>
   </div>`;
+  }
+
+  return `
+  <div class="elev-meta">${metaParts.join('')}</div>
+  <div class="chart-box">${svgMarkup}</div>`;
 }
 
 function buildElevationSvg(briefing) {
@@ -445,10 +481,7 @@ function renderStageDetail(b, st) {
       ${buildElevationSvgFromPoints(stagePts, [], i18n.t('stageElev'))}
     </div>
 
-    <div class="panel">
-      <h2 class="section-title">${esc(i18n.t('tabMap'))}</h2>
-      <div id="stageMapContainer" class="map-stage-wrap stage-map-wrap"></div>
-    </div>
+    ${renderMapPanelMarkup('stage', { mapClass: 'map-stage-wrap stage-map-wrap', title: i18n.t('tabMap') })}
 
     <div class="panel">
       <h2 class="section-title">${esc(i18n.t('stageSignal'))}</h2>
@@ -520,14 +553,15 @@ function wireStagesTab(b) {
         renderBriefing();
       }
     });
-    const stageMapEl = document.getElementById('stageMapContainer');
-    if (stageMapEl && st) {
+    const stageMapPanel = document.getElementById('stageMapPanel');
+    if (stageMapPanel && st) {
       const { stagePts, stagePois, stageBands } = buildStageSlice(b, st);
-      mapController = createInteractiveMap(
-        stageMapEl,
-        { points: stagePts, pois: stagePois, stages: [], signal: { bands: stageBands } },
-        { t: i18n.t, initialLayer: 'osm' }
-      );
+      mapController = wireMapPanel(stageMapPanel, 'stageMapContainer', {
+        points: stagePts,
+        pois: stagePois,
+        stages: [],
+        signal: { bands: stageBands },
+      });
     }
     return;
   }
@@ -569,8 +603,8 @@ function renderWaterTab(b) {
       <div class="metrics-grid">
         <div class="metric-card"><div class="metric-label">${esc(i18n.t('metricDry'))}</div><div class="metric-val">${(longest.distM / 1000).toFixed(1)} km</div></div>
         <div class="metric-card"><div class="metric-label">${esc(i18n.t('metricWaterCarry'))}</div><div class="metric-val water">${longest.suggestedL.toFixed(1)} L</div></div>
-        <div class="metric-card"><div class="metric-label">Base (${longest.rate} L/h)</div><div class="metric-val">${longest.baseL} L</div></div>
-        <div class="metric-card"><div class="metric-label">Climb bonus</div><div class="metric-val">+${longest.climbBonusL} L</div></div>
+        <div class="metric-card"><div class="metric-label">${esc(i18n.t('waterBase'))} (${longest.rate} L/${esc(i18n.t('hrUnit'))})</div><div class="metric-val">${longest.baseL} L</div></div>
+        <div class="metric-card"><div class="metric-label">${esc(i18n.t('waterClimbBonus'))}</div><div class="metric-val">+${longest.climbBonusL} L</div></div>
       </div>
       <div class="alert alert-warn">${esc(i18n.t('campAddNote'))}</div>
     </div>
@@ -689,7 +723,7 @@ function renderPoisTab(b) {
   `;
 }
 
-function renderMapTab() {
+function renderMapPanelMarkup(prefix, { mapClass = 'map-stage-wrap', title = '' } = {}) {
   const cats = ['water', 'camp', 'shelter', 'village', 'shop', 'health', 'viewpoint'];
   const catChips = cats
     .map(
@@ -698,59 +732,71 @@ function renderMapTab() {
     .join('');
 
   return `
-    <div class="panel">
+    <div class="panel" id="${esc(prefix)}MapPanel">
+      ${title ? `<h2 class="section-title">${esc(title)}</h2>` : ''}
       <div class="map-toolbar">
         <div class="map-group">
           <button class="filter-chip active" data-map-layer="osm" type="button">${esc(i18n.t('mapLayerOsm'))}</button>
           <button class="filter-chip" data-map-layer="topo" type="button">${esc(i18n.t('mapLayerTopo'))}</button>
           <button class="filter-chip" data-map-layer="offline" type="button">${esc(i18n.t('mapLayerOffline'))}</button>
-          <button class="filter-chip" id="mapSignalToggle" type="button">${esc(i18n.t('mapSignalOverlay'))}</button>
+          <button class="filter-chip" data-map-signal type="button">${esc(i18n.t('mapSignalOverlay'))}</button>
         </div>
         <div class="map-group">
-          <button class="btn btn-sm" id="mapZoomIn" type="button">+</button>
-          <button class="btn btn-sm" id="mapZoomOut" type="button">−</button>
-          <button class="btn btn-sm" id="mapFit" type="button">${esc(i18n.t('mapFit'))}</button>
+          <button class="btn btn-sm" data-map-zoom="in" type="button">+</button>
+          <button class="btn btn-sm" data-map-zoom="out" type="button">−</button>
+          <button class="btn btn-sm" data-map-zoom="fit" type="button">${esc(i18n.t('mapFit'))}</button>
         </div>
       </div>
       <div class="filter-row">${catChips}</div>
-      <div id="mapContainer" class="map-stage-wrap"></div>
+      <div id="${esc(prefix)}MapContainer" class="${esc(mapClass)}"></div>
       <div class="small muted" style="margin-top:8px;">${esc(i18n.t('mapHint'))}</div>
     </div>
   `;
 }
 
-function wireMapTab(b) {
-  const container = document.getElementById('mapContainer');
-  if (!container) return;
-  mapController = createInteractiveMap(container, b, { t: i18n.t, initialLayer: 'osm' });
+function wireMapPanel(panelEl, containerId, mapData) {
+  const container = document.getElementById(containerId);
+  if (!panelEl || !container) return null;
+  const ctrl = createInteractiveMap(container, mapData, { t: i18n.t, initialLayer: 'osm' });
 
-  const layerBtns = els.tabContent.querySelectorAll('[data-map-layer]');
+  const layerBtns = panelEl.querySelectorAll('[data-map-layer]');
   for (const btn of layerBtns) {
     btn.addEventListener('click', () => {
       for (const x of layerBtns) x.classList.remove('active');
       btn.classList.add('active');
-      mapController.setLayer(btn.dataset.mapLayer);
+      ctrl.setLayer(btn.dataset.mapLayer);
     });
   }
 
   let signalOn = false;
-  document.getElementById('mapSignalToggle')?.addEventListener('click', (e) => {
+  panelEl.querySelector('[data-map-signal]')?.addEventListener('click', (e) => {
     signalOn = !signalOn;
     e.currentTarget.classList.toggle('active', signalOn);
-    mapController.setSignalOverlay(signalOn);
+    ctrl.setSignalOverlay(signalOn);
   });
 
-  for (const btn of els.tabContent.querySelectorAll('[data-map-cat]')) {
+  for (const btn of panelEl.querySelectorAll('[data-map-cat]')) {
     btn.addEventListener('click', () => {
       const next = !btn.classList.contains('active');
       btn.classList.toggle('active', next);
-      mapController.toggleCategory(btn.dataset.mapCat, next);
+      ctrl.toggleCategory(btn.dataset.mapCat, next);
     });
   }
 
-  document.getElementById('mapZoomIn')?.addEventListener('click', () => mapController.zoomIn());
-  document.getElementById('mapZoomOut')?.addEventListener('click', () => mapController.zoomOut());
-  document.getElementById('mapFit')?.addEventListener('click', () => mapController.fit());
+  panelEl.querySelector('[data-map-zoom="in"]')?.addEventListener('click', () => ctrl.zoomIn());
+  panelEl.querySelector('[data-map-zoom="out"]')?.addEventListener('click', () => ctrl.zoomOut());
+  panelEl.querySelector('[data-map-zoom="fit"]')?.addEventListener('click', () => ctrl.fit());
+
+  return ctrl;
+}
+
+function renderMapTab() {
+  return renderMapPanelMarkup('main', { mapClass: 'map-stage-wrap' });
+}
+
+function wireMapTab(b) {
+  const panelEl = document.getElementById('mainMapPanel');
+  mapController = wireMapPanel(panelEl, 'mainMapContainer', b);
 }
 
 function renderBriefing() {
@@ -785,6 +831,7 @@ function renderBriefing() {
     btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
   }
 
+  mapController?.destroy?.();
   mapController = null;
   if (state.activeTab === 'summary') els.tabContent.innerHTML = renderSummaryTab(b);
   else if (state.activeTab === 'map') {
@@ -866,7 +913,11 @@ async function runPipeline() {
     }
 
     const inTurkey = isRouteInTurkey(dem.points);
-    const cellTowers = await loadGlobalCellTowers(dem.points, { signal });
+    const cellTowers = await loadGlobalCellTowers(dem.points, {
+      signal,
+      allowOnline,
+      preferLocalTr: inTurkey,
+    });
     state.cellTowers = cellTowers;
     state.showOperatorFilter = inTurkey;
     state.signalOperator = 'all';
@@ -944,7 +995,8 @@ async function handleRetryMissing() {
         totalChunks: b.osmStatus?.totalChunks || b.quality.chunksCount,
         failedChunksList: res.failedChunksList,
       },
-      options: b.options,
+      cellTowers: state.cellTowers,
+      options: { ...b.options, operator: state.signalOperator },
     });
     updated.id = b.id; // overwrite same offline saved record cleanly
     await saveBriefing(updated);

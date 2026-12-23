@@ -201,12 +201,19 @@ function chooseStageAnchor(pois, points, minM, maxM, targetM) {
 }
 
 export function computeDryStretches(points, pois, tempProfile = 'mild') {
-  const totalM = points[points.length - 1].distM;
+  const startBase = points[0]?.distM ?? 0;
+  const totalM = points[points.length - 1]?.distM ?? startBase;
   const waterPoints = pois
-    .filter((p) => p.category === 'water' && p.offsetM <= 1200)
+    .filter(
+      (p) =>
+        p.category === 'water' &&
+        p.offsetM <= 1200 &&
+        p.distM >= startBase &&
+        p.distM <= totalM
+    )
     .sort((a, b) => a.distM - b.distM);
 
-  const stops = [0, ...waterPoints.map((w) => w.distM), totalM];
+  const stops = [startBase, ...waterPoints.map((w) => w.distM), totalM];
   const stretches = [];
   for (let i = 1; i < stops.length; i++) {
     const startM = stops[i - 1];
@@ -226,11 +233,15 @@ export function computeDryStretches(points, pois, tempProfile = 'mild') {
   }
 
   let longest = stretches[0] || {
-    startM: 0,
+    startM: Math.round(startBase),
     endM: Math.round(totalM),
-    distM: Math.round(totalM),
-    ascentM: 0,
-    ...estimateWaterCarryLiters({ distM: totalM, ascentM: 0, tempProfile }),
+    distM: Math.round(Math.max(0, totalM - startBase)),
+    ascentM: computeElevationStats(points).ascentM,
+    ...estimateWaterCarryLiters({
+      distM: Math.max(0, totalM - startBase),
+      ascentM: computeElevationStats(points).ascentM,
+      tempProfile,
+    }),
   };
   for (const s of stretches) {
     if (s.distM > longest.distM) longest = s;
@@ -404,8 +415,9 @@ export function buildBriefing({
 }) {
   const targetHours = Math.min(12, Math.max(3, Number(options.targetHours) || 6));
   const tempProfile = WATER_RATES[options.tempProfile] ? options.tempProfile : 'mild';
-  const startDateStr = options.startDate || new Date().toISOString().slice(0, 10);
-  const startDate = new Date(`${startDateStr}T12:00:00`);
+  const parsedStart = options.startDate ? new Date(`${options.startDate}T12:00:00`) : new Date();
+  const startDate = Number.isNaN(parsedStart.getTime()) ? new Date() : parsedStart;
+  const startDateStr = startDate.toISOString().slice(0, 10);
 
   const totalDistM = points[points.length - 1].distM;
   const totalEle = computeElevationStats(points);
@@ -417,7 +429,10 @@ export function buildBriefing({
   let cursorM = 0;
   let stageNum = 1;
 
-  while (cursorM < totalDistM - 500) {
+  while (
+    (cursorM < totalDistM && (stages.length === 0 || totalDistM - cursorM > 500)) ||
+    (totalDistM === 0 && points.length >= 2 && stages.length === 0)
+  ) {
     const remainingPts = slicePoints(points, cursorM, totalDistM);
     const remainingEle = computeElevationStats(remainingPts);
     const remainingHours = naismithHours(totalDistM - cursorM, remainingEle.ascentM);
@@ -472,7 +487,6 @@ export function buildBriefing({
     const ele = computeElevationStats(segPts);
     const distM = endM - cursorM;
     const hours = naismithHours(distM, ele.ascentM);
-    const stageWater = estimateWaterCarryLiters({ distM, ascentM: ele.ascentM, tempProfile });
     const stageDate = new Date(startDate.getTime() + (stageNum - 1) * 86400000);
     const midPt = segPts[Math.floor(segPts.length / 2)] || points[0];
     const tz = estimateTzOffset(midPt.lat, midPt.lon, stageDate);
@@ -480,6 +494,8 @@ export function buildBriefing({
     const nearestVillage = findNearestPoi(pois, endM, ['village']);
 
     const stagePois = pois.filter((p) => p.distM >= cursorM && p.distM <= endM);
+    const stageDry = computeDryStretches(segPts, stagePois, tempProfile);
+    const stageWater = stageDry.longest;
     const waterInStage = stagePois.filter((p) => p.category === 'water').length;
     const headlampRisk = sun.daylightHours !== null && hours > sun.daylightHours - 1.0;
 

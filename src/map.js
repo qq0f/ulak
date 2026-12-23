@@ -51,6 +51,27 @@ const BAND_COLORS = {
   dead: '#c75b53',
 };
 
+const CAT_KEYS = {
+  water: 'catWater',
+  camp: 'catCamp',
+  shelter: 'catShelter',
+  village: 'catVillage',
+  shop: 'catShop',
+  health: 'catHealth',
+  viewpoint: 'catViewpoint',
+  road: 'catRoad',
+  tower: 'catTower',
+};
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function createInteractiveMap(container, briefing, options = {}) {
   const t = options.t || ((k) => k);
   const onSelectPoi = options.onSelectPoi || null;
@@ -414,7 +435,12 @@ export function createInteractiveMap(container, briefing, options = {}) {
       const p = project(poi.lat, poi.lon);
       if (p.x < -16 || p.x > width + 16 || p.y < -16 || p.y > height + 16) continue;
       const isSelected = selectedPoi && selectedPoi.id === poi.id;
-      const color = POI_COLORS[poi.category] || (isDark ? '#e6eaee' : '#1b2026');
+      const color =
+        poi.category === 'village'
+          ? isDark
+            ? '#e6eaee'
+            : '#2c3643'
+          : POI_COLORS[poi.category] || (isDark ? '#e6eaee' : '#1b2026');
       const r = isSelected ? 12.5 : zoom >= 12 ? 10 : 8.5;
 
       // Subtle flat badge circle so the minimal icon stays readable over OSM/Topo tiles
@@ -457,14 +483,17 @@ export function createInteractiveMap(container, briefing, options = {}) {
       infoBox.innerHTML = '';
       return;
     }
-    const risk = poi.seasonalRisk ? `<span class="badge badge-warn">${t('seasonalTag')}</span>` : '';
+    const risk = poi.seasonalRisk
+      ? `<span class="badge badge-warn">${escapeHtml(t('seasonalTag'))}</span>`
+      : '';
+    const catName = CAT_KEYS[poi.category] ? t(CAT_KEYS[poi.category]) : poi.category;
     infoBox.innerHTML = `
       <div class="map-info-head">
-        <strong>${poi.name || t('unnamed')}</strong>
+        <strong>${escapeHtml(poi.name || t('unnamed'))}</strong>
         <button type="button" class="btn-ghost btn-sm" data-close-info>×</button>
       </div>
       <div class="small muted">
-        ${poi.category} · KM ${(poi.distM / 1000).toFixed(1)} · ${t('colOffset')}: ${poi.offsetM} m ${risk}
+        ${escapeHtml(catName)} · KM ${(poi.distM / 1000).toFixed(1)} · ${escapeHtml(t('colOffset'))}: ${poi.offsetM} m ${risk}
       </div>
       <div class="small muted" style="font-family:ui-monospace,monospace;">${poi.lat.toFixed(5)}, ${poi.lon.toFixed(5)}</div>
     `;
@@ -591,6 +620,18 @@ export function createInteractiveMap(container, briefing, options = {}) {
     { passive: false }
   );
 
+  const onResize = () => {
+    resize();
+    scheduleDraw();
+  };
+  let resizeObserver = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(onResize);
+    resizeObserver.observe(container);
+  } else {
+    window.addEventListener('resize', onResize);
+  }
+
   resize();
   fitBounds();
 
@@ -614,6 +655,10 @@ export function createInteractiveMap(container, briefing, options = {}) {
     refresh: () => {
       resize();
       scheduleDraw();
+    },
+    destroy: () => {
+      if (resizeObserver) resizeObserver.disconnect();
+      else window.removeEventListener('resize', onResize);
     },
   };
 }

@@ -166,6 +166,53 @@ assert.ok(htmlOut.includes('<svg '), 'Offline HTML should include inline elevati
 assert.ok(htmlOut.includes('36.52560, 29.12920'), 'Offline HTML should include POI coordinates');
 assert.ok(!htmlOut.includes('village_near') && !htmlOut.includes('cell_near'), 'Offline HTML should translate signal reason codes');
 
+// 12. Regression: stage water carry uses longest dry stretch within that stage (not full stage without water)
+const wetPois = [
+  { id: 'w:1', lat: 36.55, lon: 29.14, name: 'W1', category: 'water', subType: 'spring', seasonalRisk: false, distM: 3000, offsetM: 50 },
+  { id: 'w:2', lat: 36.53, lon: 29.13, name: 'W2', category: 'water', subType: 'spring', seasonalRisk: false, distM: 6000, offsetM: 50 },
+  { id: 'w:3', lat: 36.51, lon: 29.13, name: 'W3', category: 'water', subType: 'spring', seasonalRisk: false, distM: 9000, offsetM: 50 },
+  { id: 'w:4', lat: 36.49, lon: 29.13, name: 'W4', category: 'water', subType: 'spring', seasonalRisk: false, distM: 12000, offsetM: 50 },
+  { id: 'w:5', lat: 36.47, lon: 29.13, name: 'W5', category: 'water', subType: 'spring', seasonalRisk: false, distM: 15000, offsetM: 50 },
+  { id: 'w:6', lat: 36.45, lon: 29.14, name: 'W6', category: 'water', subType: 'spring', seasonalRisk: false, distM: 18500, offsetM: 50 },
+];
+const wetBrief = buildBriefing({
+  routeName: 'Wet Route Test',
+  points: prepared.points,
+  pois: wetPois,
+  quality: prepared.quality,
+  chunksCount: 1,
+  options: { targetHours: 12, tempProfile: 'mild', startDate: '2026-06-01' },
+});
+assert.equal(wetBrief.stages.length, 1, 'Wet test route should be 1 stage');
+assert.equal(
+  wetBrief.stages[0].waterCarry.suggestedL,
+  wetBrief.summary.longestDry.suggestedL,
+  'Stage water carry must match longest dry stretch within the stage'
+);
+assert.ok(wetBrief.stages[0].waterCarry.suggestedL < 2.5, `Expected <2.5 L on wet stage, got ${wetBrief.stages[0].waterCarry.suggestedL}`);
+
+// 13. Regression: invalid startDate never crashes
+const badDateBrief = buildBriefing({
+  routeName: 'Bad Date Test',
+  points: prepared.points,
+  pois: [],
+  quality: prepared.quality,
+  chunksCount: 1,
+  options: { startDate: 'not-a-date' },
+});
+assert.match(badDateBrief.options.startDate, /^\d{4}-\d{2}-\d{2}$/, 'Invalid startDate should fall back to valid ISO date');
+
+// 14. Regression: short < 500 m track still produces 1 stage
+const tinyBrief = buildBriefing({
+  routeName: 'Tiny 300m',
+  points: [prepared.points[0], { ...prepared.points[1], distM: 300 }],
+  pois: [],
+  quality: { rawPoints: 2, cleanPoints: 2, simplifiedPoints: 2, gaps: 0 },
+  chunksCount: 1,
+});
+assert.equal(tinyBrief.stages.length, 1, 'Short 300m route must produce 1 stage');
+assert.equal(tinyBrief.summary.stageCount, 1, 'Short route summary stageCount must be 1');
+
 console.log('ALL ULAK CORE TESTS PASSED:', {
   distKm: (prepared.totalDistM / 1000).toFixed(2),
   ascentM: ele.ascentM,
