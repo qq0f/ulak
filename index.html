@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ULAK — Offline Route Briefing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M3 18l6-10 4 6 3-4 5 8H3z"/>
+        <circle cx="17" cy="6" r="2"/>
+      </svg>
+      <span class="brand-name">ULAK</span>
+      <span class="brand-tag" data-i18n="appTag">Çevrimdışı rota brifingi</span>
+    </div>
+    <div class="topbar-actions">
+      <span class="privacy-note" data-i18n="disclaimerShort">Sunucusuz · Rota cihazdan çıkmaz</span>
+      <button id="langToggle" class="btn-ghost" type="button">EN</button>
+      <button id="themeToggle" class="btn-ghost" type="button" data-i18n="themeLight">Açık</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Input View -->
+    <section id="inputView">
+      <div class="panel dropzone" id="dropzone">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M12 16V4m0 0l-4 4m4-4l4 4"/>
+          <path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/>
+        </svg>
+        <p class="drop-title" data-i18n="dropTitle">GPX veya KML dosyasını seç veya buraya bırak</p>
+        <p class="muted small" data-i18n="dropHint">.gpx ve .kml dosyaları işlenir. Tüm analiz tarayıcıda / cihazda yapılır.</p>
+        <div class="btn-row">
+          <label class="btn btn-primary">
+            <span data-i18n="chooseFile">GPX / KML seç</span>
+            <input id="gpxFileInput" type="file" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml,text/xml" hidden>
+          </label>
+          <button id="sampleBtn" class="btn" type="button" data-i18n="loadSample">Örnek rota (Likya ~24 km)</button>
+        </div>
+        <div id="selectedFileInfo" class="selected-file muted small hidden"></div>
+      </div>
+
+      <div class="panel action-panel">
+        <div class="btn-row action-row">
+          <button id="runBtn" class="btn btn-primary" type="button" disabled data-i18n="runAnalysis">Brifingi oluştur</button>
+          <button id="cancelBtn" class="btn hidden" type="button" data-i18n="cancel">İptal</button>
+        </div>
+        <div id="progressArea" class="progress-area hidden">
+          <div id="progressText" class="small muted"></div>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+        <div id="errorBox" class="alert alert-danger hidden"></div>
+      </div>
+
+      <details class="panel options-details">
+        <summary class="options-summary">
+          <span class="section-title" style="margin:0" data-i18n="optionsTitle">Analiz ayarları</span>
+          <span id="optionsSummaryText" class="small muted"></span>
+        </summary>
+        <div class="options-body">
+          <div class="form-grid">
+            <label class="field">
+              <span data-i18n="targetHours">Hedef günlük yürüyüş (saat)</span>
+              <input id="targetHoursInput" type="number" min="3" max="12" step="0.5" value="6">
+            </label>
+            <label class="field">
+              <span data-i18n="tempProfile">Hava / terleme profili</span>
+              <select id="tempProfileInput">
+                <option value="cool" data-i18n="tempCool">Serin (0.40 L/sa)</option>
+                <option value="mild" selected data-i18n="tempMild">Ilıman (0.55 L/sa)</option>
+                <option value="hot" data-i18n="tempHot">Sıcak (0.80 L/sa)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-i18n="startDate">Başlangıç tarihi</span>
+              <input id="startDateInput" type="date">
+            </label>
+          </div>
+          <label class="checkbox-row" style="margin-bottom:0">
+            <input id="onlineFetchInput" type="checkbox" checked>
+            <span>
+              <strong data-i18n="onlineFetch">OSM (Overpass) ve DEM (Open-Meteo) verisi çek</strong>
+              <span class="muted small block" data-i18n="onlineFetchHint">GPX/KML içinde yükseklik varsa DEM isteği otomatik atlanır; kapatırsan tamamen offline çalışır.</span>
+            </span>
+          </label>
+        </div>
+      </details>
+
+      <div class="panel">
+        <h2 class="section-title" data-i18n="savedRoutes">Kayıtlı offline rotalar</h2>
+        <div id="savedList" class="saved-list"></div>
+      </div>
+    </section>
+
+    <!-- Briefing View -->
+    <section id="briefingView" class="hidden">
+      <div class="briefing-header">
+        <div>
+          <h1 id="routeTitle" class="route-title"></h1>
+          <div id="routeMeta" class="small muted"></div>
+        </div>
+        <div class="btn-row">
+          <button id="newRouteBtn" class="btn" type="button" data-i18n="newRoute">Yeni rota</button>
+          <button id="exportGpxBtn" class="btn" type="button" data-i18n="exportGpx">enriched.gpx indir</button>
+          <button id="exportHtmlBtn" class="btn btn-primary" type="button" data-i18n="exportHtml">Offline HTML indir</button>
+        </div>
+      </div>
+
+      <div id="statusBanners"></div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="summary" type="button" data-i18n="tabSummary">Özet</button>
+        <button class="tab" data-tab="map" type="button" data-i18n="tabMap">Harita</button>
+        <button class="tab" data-tab="stages" type="button" data-i18n="tabStages">Etaplar</button>
+        <button class="tab" data-tab="water" type="button" data-i18n="tabWater">Su &amp; Kamp</button>
+        <button class="tab" data-tab="signal" type="button" data-i18n="tabSignal">Sinyal</button>
+        <button class="tab" data-tab="pois" type="button" data-i18n="tabPois">Noktalar (POI)</button>
+      </nav>
+
+      <div id="tabContent" class="tab-content"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span data-i18n="footerAttrib">© OpenStreetMap contributors · © OpenCelliD (CC BY-SA 4.0) · Open-Meteo / Copernicus DEM · Sıfır telemetri · MIT</span>
+  </footer>
+
+  <script>
+    if (window.Capacitor?.isNativePlatform?.() || (location.hostname && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname))) {
+      window.ULAK_CELLS_BASE_URL = 'https://qq0f.github.io/ulak-cells';
+    }
+  </script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

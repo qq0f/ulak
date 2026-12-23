@@ -1,0 +1,1 @@
+Uzun mesafe GPX ve KML rotaları için çevrimdışı saha brifingi aracı.

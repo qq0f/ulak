@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.qq0f.ulak",
+  "appName": "ULAK",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "Filesystem": {},
+    "Share": {}
+  }
+}

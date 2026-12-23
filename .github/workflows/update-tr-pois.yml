@@ -1,0 +1,42 @@
+name: Update Turkey Offline POI Pack
+
+on:
+  schedule:
+    - cron: "0 3 1 * *" # Monthly on the 1st at 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pyosmium
+        run: pip install osmium
+
+      - name: Download Geofabrik Turkey extract
+        run: curl -fsSL -o turkey-latest.osm.pbf https://download.geofabrik.de/europe/turkey/turkey-latest.osm.pbf
+
+      - name: Build compact TR POI pack
+        run: python3 scripts/build-tr-pois.py turkey-latest.osm.pbf data/tr-pois.json
+
+      - name: Commit updated pack if changed
+        run: |
+          if git diff --quiet data/tr-pois.json && [ -z "$(git status --porcelain data/tr-pois.json)" ]; then
+            echo "No changes in TR POI pack."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tr-pois.json
+          git commit -m "chore: update offline TR POI pack"
+          git push

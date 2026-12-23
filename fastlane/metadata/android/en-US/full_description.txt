@@ -1,0 +1,16 @@
+ULAK is a serverless, privacy-first route briefing app for hikers and bikepackers.
+
+Import any GPX or KML route to split it into smart daily stages (Naismith rule), estimate water carry requirements across dry gaps, inspect daylight/twilight windows (SunCalc), and check rural cellular signal probability using bundled OpenCelliD/OSM data.
+
+Features:
+- Works completely offline in Turkey with bundled OSM POI and OpenCelliD cell tower datasets.
+- Optional lazy-loaded global OpenCelliD tiles for international routes.
+- Smart stage splitting anchored to villages, camps, shelters, and water sources.
+- Water carry estimator with transparent formula and safety margin.
+- Exports Organic Maps-compatible enriched.gpx and self-contained offline HTML reports.
+- No account, no analytics, no telemetry, no server uploads. Your track stays on your device.
+
+Data attributions:
+- OpenStreetMap contributors (ODbL)
+- OpenCelliD (CC BY-SA 4.0)
+- Open-Meteo / Copernicus DEM

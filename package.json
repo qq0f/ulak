@@ -1,0 +1,26 @@
+{
+  "name": "ulak-route-briefing",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Offline-first route briefing tool for long-distance hiking GPX/KML tracks.",
+  "license": "MIT",
+  "author": "qq0f",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qq0f/ulak.git"
+  },
+  "scripts": {
+    "test": "node tests/core.test.mjs",
+    "build:www": "node scripts/prepare-www.mjs",
+    "cap:sync": "npm run build:www && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

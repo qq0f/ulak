@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="ULAK Sample Generator" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Likya Ornek — Ovacik-Faralya-Kabak-Alinca</name>
+  </metadata>
+  <trk>
+    <name>Likya Ornek — Ovacik-Faralya-Kabak-Alinca</name>
+    <trkseg>
+      <trkpt lat="36.5772" lon="29.1465"><ele>360</ele></trkpt>
+      <trkpt lat="36.5715" lon="29.1422"><ele>410</ele></trkpt>
+      <trkpt lat="36.5648" lon="29.1398"><ele>495</ele></trkpt>
+      <trkpt lat="36.5579" lon="29.1361"><ele>565</ele></trkpt>
+      <trkpt lat="36.5504" lon="29.1335"><ele>620</ele></trkpt>
+      <trkpt lat="36.5421" lon="29.1318"><ele>685</ele></trkpt>
+      <trkpt lat="36.5338" lon="29.1304"><ele>710</ele></trkpt>
+      <trkpt lat="36.5256" lon="29.1292"><ele>640</ele></trkpt>
+      <trkpt lat="36.5179" lon="29.1295"><ele>530</ele></trkpt>
+      <trkpt lat="36.5105" lon="29.1309"><ele>445</ele></trkpt>
+      <trkpt lat="36.5034" lon="29.1318"><ele>390</ele></trkpt>
+      <trkpt lat="36.4959" lon="29.1310"><ele>345</ele></trkpt>
+      <trkpt lat="36.4890" lon="29.1301"><ele>320</ele></trkpt>
+      <trkpt lat="36.4820" lon="29.1291"><ele>355</ele></trkpt>
+      <trkpt lat="36.4752" lon="29.1277"><ele>395</ele></trkpt>
+      <trkpt lat="36.4685" lon="29.1268"><ele>310</ele></trkpt>
+      <trkpt lat="36.4622" lon="29.1286"><ele>220</ele></trkpt>
+      <trkpt lat="36.4561" lon="29.1325"><ele>265</ele></trkpt>
+      <trkpt lat="36.4508" lon="29.1371"><ele>380</ele></trkpt>
+      <trkpt lat="36.4455" lon="29.1422"><ele>520</ele></trkpt>
+      <trkpt lat="36.4401" lon="29.1480"><ele>665</ele></trkpt>
+      <trkpt lat="36.4352" lon="29.1538"><ele>790</ele></trkpt>
+      <trkpt lat="36.4298" lon="29.1589"><ele>830</ele></trkpt>
+      <trkpt lat="36.4242" lon="29.1636"><ele>760</ele></trkpt>
+      <trkpt lat="36.4184" lon="29.1672"><ele>690</ele></trkpt>
+      <trkpt lat="36.4126" lon="29.1695"><ele>640</ele></trkpt>
+      <trkpt lat="36.4065" lon="29.1712"><ele>590</ele></trkpt>
+      <trkpt lat="36.4002" lon="29.1726"><ele>535</ele></trkpt>
+      <trkpt lat="36.3941" lon="29.1748"><ele>470</ele></trkpt>
+      <trkpt lat="36.3885" lon="29.1780"><ele>415</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

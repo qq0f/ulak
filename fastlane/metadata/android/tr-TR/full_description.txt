@@ -1,0 +1,11 @@
+ULAK, uzun mesafe yürüyüşçüleri ve bikepacker'lar için sunucusuz ve gizlilik odaklı bir rota brifingi uygulamasıdır.
+
+Herhangi bir GPX veya KML rotasını içe aktarıp Naismith kuralıyla akıllı günlük etaplara böler, kuru aralıklara göre su taşıma miktarını hesaplar, gün ışığı/alacakaranlık pencerelerini gösterir ve OpenCelliD/OSM verileriyle kırsal sinyal olasılığını tahmin eder.
+
+Özellikler:
+- Türkiye için gömülü OSM POI ve OpenCelliD baz istasyonu verisiyle tamamen uçak modunda çalışır.
+- Yurt dışı rotalar için isteğe bağlı lazy-load edilen global OpenCelliD dilimleri.
+- Köy, kamp, barınak ve su noktalarına oturan akıllı etap bölme.
+- Şeffaf formüllü su taşıma hesabı.
+- Organic Maps uyumlu enriched.gpx ve tek dosyalık offline HTML raporu dışa aktarımı.
+- Hesap yok, analitik yok, telemetri yok; rota dosyası cihazdan dışarı çıkmaz.

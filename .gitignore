@@ -1,0 +1,18 @@
+# Heavy global cell tiles (875 files / ~68 MB) — host separately on Pages/CDN or build locally
+data/cells/
+
+# Dependencies & builds
+/node_modules/
+/www/
+/dist/
+/android/
+/ios/
+
+# Raw source archives
+*.osm.pbf
+*.csv.gz
+
+# Python / OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
