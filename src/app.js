@@ -464,7 +464,7 @@ function renderStageDetail(b, st) {
       <div class="stage-stats">
         <div class="stat-wide"><div class="stat-k">${esc(i18n.t('daylightLabel'))}</div><div class="stat-v">${st.sun.sunrise}–${st.sun.sunset}${st.sun.tzLabel ? ` (${esc(st.sun.tzLabel)})` : ''} (${esc(i18n.t('civilDusk'))}: ${st.sun.civilDusk})</div></div>
         <div class="stat-wide"><div class="stat-k">${esc(i18n.t('endPoint'))}</div><div class="stat-v">${esc(st.anchor.name ? `${st.anchor.name} · ` : '')}${esc(anchorLabel(st.anchor.type))}</div></div>
-        <div><div class="stat-k">${esc(i18n.t('nearestRoad'))}</div><div class="stat-v">${st.bailout ? `${st.bailout.name || ''} (${st.bailout.offsetM} m)`.trim() : '—'}</div></div>
+        <div><div class="stat-k">${esc(i18n.t('nearestRoad'))}</div><div class="stat-v">${st.bailout ? `${esc(st.bailout.name || '')} (${st.bailout.offsetM} m)`.trim() : '—'}</div></div>
         <div><div class="stat-k">${esc(i18n.t('waterFormulaTitle'))}</div><div class="stat-v small">${st.waterCarry.baseL} L + ${st.waterCarry.climbBonusL} L (+%20)</div></div>
       </div>
       <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">

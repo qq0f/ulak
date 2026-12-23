@@ -23,7 +23,7 @@ jobs:
           node-version: 22
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -104,6 +104,14 @@ jobs:
                   1,
               )
           p.write_text(txt)
+
+          mp = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+          mtxt = mp.read_text()
+          if 'android:allowBackup="true"' in mtxt:
+              mtxt = mtxt.replace('android:allowBackup="true"', 'android:allowBackup="false"', 1)
+          elif 'android:allowBackup=' not in mtxt:
+              mtxt = mtxt.replace('<application', '<application\n        android:allowBackup="false"', 1)
+          mp.write_text(mtxt)
           PY
 
           if [ -n "${KEYSTORE_BASE64}" ]; then

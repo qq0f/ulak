@@ -1,44 +1,107 @@
-# ULAK
+<p align="center">
+  <img src="assets/icon.svg" width="84" alt="ULAK icon" />
+</p>
 
-**Offline-first route briefing tool for long-distance hiking GPX & KML tracks.**
+<h1 align="center">ULAK</h1>
 
-[![Build Android APK](https://github.com/qq0f/ulak/actions/workflows/build-apk.yml/badge.svg)](https://github.com/qq0f/ulak/actions/workflows/build-apk.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Web-lightgrey.svg)](https://github.com/qq0f/ulak/actions)
+<p align="center">
+  Uzun mesafe yürüyüş rotaları (GPX / KML) için çevrimdışı rota brifingi uygulaması.
+</p>
 
-ULAK complements live navigation apps like **Organic Maps**. Use Organic Maps while walking; open ULAK before departure or in your tent to split a route into realistic daily stages, spot dry water gaps, check daylight windows, and estimate rural cellular signal — all **serverless and on-device**.
+<p align="center">
+  <a href="https://github.com/qq0f/ulak/actions/workflows/build-apk.yml"><img src="https://github.com/qq0f/ulak/actions/workflows/build-apk.yml/badge.svg" alt="Build Android APK" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/platform-Android%20%7C%20Web-lightgrey.svg" alt="Platform" />
+</p>
 
-> **Zero telemetry · Zero accounts · Zero API keys.** Your GPX/KML files never leave your device.
+<p align="center">
+  <a href="#türkçe">Türkçe</a> · <a href="#english">English</a>
+</p>
 
----
-
-## Key Features
-
-| Area | What ULAK does |
-| --- | --- |
-| **Smart Stage Splitting** | Naismith effort calculation with anchor snapping (`village` → `camp/shelter` → `water` → flat spot) and editable target hiking hours. |
-| **Water Carry Estimator** | Longest dry gap analysis with Naismith-based liter estimate (`cool` / `mild` / `hot` profiles + elevation bonus + 20% safety margin). |
-| **Offline Turkey Pack** | Bundled `132,377` OSM POIs (`data/tr-pois.json`) and `11,739` OpenCelliD cell towers (`data/tr-cells.json`) — works out of the box in airplane mode. |
-| **Hybrid Signal Model** | 3-band probability strip (`High` / `Uncertain` / `Likely dead zone`) combining OpenCelliD towers, OSM fallback, and village proximity. Includes TR operator filter (`TCELL · VF · TT`). |
-| **Global Cell Tiles** | Optional lazy-loaded `4° × 4°` OpenCelliD tiles via [`qq0f/ulak-cells`](https://qq0f.github.io/ulak-cells) (~55–280 KB per route; no bloat in the APK). |
-| **Daylight & Elevation** | Offline SunCalc sunrise/sunset/twilight (with regional DST estimation). Uses embedded GPX/KML elevation first; skips remote DEM calls when present. |
-| **Interactive Map & Export** | Pinch-to-zoom route map with POI filters. Exports Organic Maps-ready `enriched.gpx` and self-contained offline HTML reports. |
-| **Bilingual & Field-Ready** | Turkish & English UI, dark default + high-contrast daylight theme, no external fonts or trackers. |
-
----
-
-## Download (Android APK)
-
-- **CI builds:** Open the latest green run in [**Actions → Build Android APK**](https://github.com/qq0f/ulak/actions/workflows/build-apk.yml) and download `ulak-1.0.0-debug.apk` from **Artifacts** (~6.5 MB).
-- **Releases & IzzyOnDroid:** Tagged releases (`v*`) attach an installable `.apk` directly to [**GitHub Releases**](https://github.com/qq0f/ulak/releases). Signing uses GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) so updates keep a consistent keystore.
-- **App ID:** `io.github.qq0f.ulak`
-- **Metadata:** `fastlane/metadata/android/{en-US,tr-TR}/`
+<p align="center">
+  <img src="docs/screenshots/summary.png" width="240" alt="ULAK özet ve yükseklik profili" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/map.png" width="240" alt="ULAK etkileşimli harita ve sinyal katmanı" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/stages.png" width="240" alt="ULAK etap kartları" />
+</p>
 
 ---
 
-## Run Locally (Web)
+## Türkçe
 
-No bundler or runtime dependencies are required:
+**ULAK**, herhangi bir `.gpx` veya `.kml` rotasını cihaz içinde işleyip günlük etaplara bölen, su aralıklarını, gün ışığı saatlerini ve tahmini baz istasyonu sinyalini çıkaran sunucusuz bir saha brifingi uygulamasıdır.
+
+Hesap, analitik ve telemetri yoktur. Rota dosyaları cihazdan dışarı çıkmaz. Canlı navigasyon için **Organic Maps** uyumlu `enriched.gpx` çıktısı üretir.
+
+### Özellikler
+
+- **Akıllı etap bölme:** Naismith kuralıyla günlük hedef süreye göre köy, kamp/barınak veya su noktasına oturan etaplar.
+- **Su taşıma hesabı:** Her etabın ve tüm rotanın en uzun susuz aralığına göre litre tahmini (`serin / ılıman / sıcak`).
+- **Yükseklik ve gün ışığı:** Gömülü GPX/KML yüksekliğini kullanır; yoksa Open-Meteo DEM çeker. Gün doğumu, gün batımı ve alacakaranlık saatleri çevrimdışı hesaplanır.
+- **Hibrit sinyal tahmini:** OpenCelliD baz istasyonu verisi, OSM kuleleri ve yerleşim yakınlığına dayalı 3 bantlı olasılık şeridi. Türkiye için operatör filtresi (`TCELL · VF · TT`).
+- **Türkiye offline paketi:** `132.377` OSM POI ve `11.739` baz istasyonu APK içine gömülüdür; uçak modunda çalışır.
+- **Global sinyal verisi:** Yurt dışı rotalarda yalnızca rotanın geçtiği tile'lar [`qq0f/ulak-cells`](https://qq0f.github.io/ulak-cells) üzerinden indirilir.
+- **Etkileşimli harita:** Hem genel haritada hem etap detayında `OSM`, `Topo`, çevrimdışı şema, sinyal katmanı ve POI filtreleri.
+- **Dışa aktarım:** `enriched.gpx` ve tek dosyalık çevrimdışı HTML raporu.
+
+### Android APK İndir
+
+- **Releases:** Yayınlanan sürümleri [GitHub Releases](https://github.com/qq0f/ulak/releases) sayfasından `.apk` olarak indirebilirsiniz.
+- **Güncel derleme (Actions):** En son yeşil koşuyu [Actions → Build Android APK](https://github.com/qq0f/ulak/actions/workflows/build-apk.yml) altında açıp **Artifacts** bölümünden `ulak-1.0.0-debug.apk` dosyasını indirin.
+
+### Web'de Çalıştır
+
+```bash
+git clone https://github.com/qq0f/ulak.git
+cd ulak
+python3 -m http.server 8080
+```
+
+Tarayıcıda `http://127.0.0.1:8080` adresini açın.
+
+### Test
+
+```bash
+npm test
+npm run build:www
+```
+
+### Veri Kaynakları ve Uyarı
+
+- **OpenStreetMap / Geofabrik** (`ODbL`): Kırsal su kaynakları eksik veya yazın kurumuş olabilir; sahada teyit edin.
+- **OpenCelliD** (`CC BY-SA 4.0`): Sinyal bantları kesin kapsama garantisi değildir.
+- **Open-Meteo / Copernicus DEM (90m):** Yalnızca dosyada yükseklik yoksa ve çevrimiçi mod açıksa kullanılır.
+
+### Lisans
+
+Kaynak kodu [MIT](LICENSE) lisanslıdır.
+
+---
+
+## English
+
+**ULAK** is a serverless, offline-first route briefing app that processes `.gpx` and `.kml` tracks on-device to split them into daily stages, estimate water carry across dry gaps, calculate daylight windows, and show rural cellular signal estimates.
+
+No accounts, no analytics, no telemetry. Track files stay on your device. Exports `enriched.gpx` for use with **Organic Maps**.
+
+### Features
+
+- **Smart stage splitting:** Naismith effort calculation anchored to villages, camps/shelters, or water sources.
+- **Water carry estimator:** Liter estimates based on the longest dry stretch of each stage and the full route (`cool / mild / hot`).
+- **Elevation & daylight:** Uses embedded GPX/KML elevation first (Open-Meteo DEM fallback). Sunrise, sunset, and civil dusk are computed offline.
+- **Hybrid signal model:** 3-band probability strip combining OpenCelliD towers, OSM fallback, and settlement proximity. Includes operator filter in Turkey (`TCELL · VF · TT`).
+- **Bundled Turkey pack:** `132,377` OSM POIs and `11,739` cell towers embedded in the APK for airplane-mode use.
+- **Global cell tiles:** International routes lazy-load only intersecting tiles from [`qq0f/ulak-cells`](https://qq0f.github.io/ulak-cells).
+- **Interactive map:** `OSM`, `Topo`, offline schematic grid, signal overlay, and POI filters in both the main map and stage detail views.
+- **Export:** `enriched.gpx` and standalone offline HTML reports.
+
+### Download Android APK
+
+- **Releases:** Download tagged builds directly from [GitHub Releases](https://github.com/qq0f/ulak/releases).
+- **Latest CI build:** Open the latest green run in [Actions → Build Android APK](https://github.com/qq0f/ulak/actions/workflows/build-apk.yml) and download `ulak-1.0.0-debug.apk` from **Artifacts**.
+
+### Run Locally (Web)
 
 ```bash
 git clone https://github.com/qq0f/ulak.git
@@ -48,47 +111,19 @@ python3 -m http.server 8080
 
 Open `http://127.0.0.1:8080`.
 
-### Tests & Capacitor Web Bundle
+### Test
 
 ```bash
-npm test             # runs tests/core.test.mjs
-npm run build:www    # builds lightweight www/ bundle (excludes data/cells/)
+npm test
+npm run build:www
 ```
 
----
+### Data Sources & Caveats
 
-## Architecture
+- **OpenStreetMap / Geofabrik** (`ODbL`): Rural water sources may be missing or seasonal; always verify in the field.
+- **OpenCelliD** (`CC BY-SA 4.0`): Signal bands are probability estimates, not coverage guarantees.
+- **Open-Meteo / Copernicus DEM (90m):** Called only when track elevation is missing and online fetch is enabled.
 
-```text
-src/
-├── gpx.js         # GPX/KML parser, cleanup, simplification, API chunking
-├── elevation.js   # Open-Meteo Copernicus GLO-90 DEM + GPX elevation fallback
-├── overpass.js    # Overpass API with mirror fallback, backoff, OSM ID dedup
-├── tr-pack.js     # Bundled Turkey offline POI loader
-├── cell-pack.js   # Lazy-loaded global 4°×4° tiles + bundled TR cell fallback
-├── suncalc.js     # Standalone offline solar/twilight calculations
-├── analysis.js    # Naismith stage splitting, water carry, hybrid signal model
-├── map.js         # Lightweight canvas route map with pinch-to-zoom
-├── export.js      # enriched.gpx & self-contained offline HTML (Capacitor Share)
-├── storage.js     # IndexedDB offline route cache
-├── i18n.js        # TR / EN strings
-└── app.js         # UI state and event wiring
-```
+### License
 
----
-
-## Data Sources & Caveats
-
-- **OpenStreetMap / Geofabrik** (`© OpenStreetMap contributors`, **ODbL**): Rural water sources may be unmapped or seasonal/dry in summer. Always verify critical water points locally.
-- **OpenCelliD** (`© OpenCelliD`, **CC BY-SA 4.0**): Signal bands are probability estimates from crowdsourced tower locations — never a coverage guarantee.
-- **Open-Meteo / Copernicus DEM (90m):** Used only when the track lacks embedded elevation and online fetch is enabled.
-
----
-
-## License
-
-Source code is licensed under the [MIT License](LICENSE). Bundled datasets remain under their respective open data licenses above.
-
----
-
-*Özet (TR):* **ULAK**, uzun mesafe GPX/KML rotalarını cihaz içinde işleyip akıllı etaplara bölen, su/kamp/kaçış yolu risklerini ve tahmini baz istasyonu sinyalini çıkaran sunucusuz bir çevrimdışı rota brifingi uygulamasıdır. Türkiye POI ve baz istasyonu verisi APK içinde gömülüdür; rota dosyaları cihazdan dışarı çıkmaz.
+Source code is licensed under the [MIT License](LICENSE).
