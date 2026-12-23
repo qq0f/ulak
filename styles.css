@@ -1,31 +1,38 @@
-/* ULAK — FOSS / OSM minimalist flat cartographic UI (no gradients, no glassmorphism) */
+/* ULAK — Modern minimalist cartographic UI (dark-first, crisp, no slop) */
+
+:root {
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+}
 
 :root[data-theme="dark"] {
-  --bg: #111417;
-  --surface: #171b20;
-  --surface-alt: #1d2228;
-  --border: #2a313a;
-  --text: #e6eaee;
-  --text-muted: #94a0ad;
-  --accent: #3d8bfd;
-  --water: #4da3ff;
-  --warn: #d49b38;
-  --warn-bg: #201a11;
-  --danger: #d96459;
-  --danger-bg: #221514;
-  --ok: #5aa878;
-  --band-high: #5aa878;
-  --band-uncertain: #b89847;
-  --band-dead: #c75b53;
+  --bg: #0d1014;
+  --surface: #14181e;
+  --surface-alt: #1b212a;
+  --border: #272e38;
+  --text: #eef1f5;
+  --text-muted: #93a0b0;
+  --accent: #4c93ff;
+  --water: #55a9ff;
+  --warn: #e0a63b;
+  --warn-bg: #1e1910;
+  --danger: #e26b60;
+  --danger-bg: #221414;
+  --ok: #5bb37d;
+  --band-high: #5bb37d;
+  --band-uncertain: #cca547;
+  --band-dead: #d45f57;
 }
 
 :root[data-theme="light"] {
-  --bg: #ffffff;
-  --surface: #f6f8fa;
-  --surface-alt: #eaeef2;
-  --border: #9aa5b1;
-  --text: #0b0e12;
-  --text-muted: #3b444f;
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-alt: #ebeff4;
+  --border: #b8c2ce;
+  --text: #0f141a;
+  --text-muted: #46505c;
   --accent: #1d64c2;
   --water: #1c70c4;
   --warn: #9a6912;
@@ -54,12 +61,15 @@ html, body {
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 20px;
+  padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
@@ -107,7 +117,7 @@ html, body {
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: var(--radius-lg);
   padding: 18px;
   margin-bottom: 16px;
 }
@@ -164,10 +174,18 @@ select {
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 2px;
-  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
   font: inherit;
   font-size: 14px;
+  transition: border-color 0.15s ease;
+}
+
+input[type="number"]:focus,
+input[type="date"]:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
 }
 
 .checkbox-row {
@@ -207,17 +225,24 @@ select {
   border: 1px solid var(--border);
   background: var(--surface-alt);
   color: var(--text);
-  padding: 7px 14px;
-  border-radius: 2px;
+  padding: 8px 15px;
+  border-radius: var(--radius-md);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.08s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .btn:hover:not(:disabled),
 .btn-ghost:hover {
   border-color: var(--text-muted);
+}
+
+.btn:active:not(:disabled),
+.btn-ghost:active {
+  transform: scale(0.98);
 }
 
 .btn:disabled {
@@ -229,16 +254,19 @@ select {
   background: var(--text);
   color: var(--bg);
   border-color: var(--text);
+  font-weight: 600;
 }
 
 .btn-ghost {
   background: transparent;
-  padding: 5px 10px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
 }
 
 .btn-sm {
-  padding: 4px 10px;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
 }
 
@@ -247,21 +275,27 @@ select {
 }
 
 .progress-bar {
-  height: 4px;
+  height: 6px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
   margin-top: 6px;
+  overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
   width: 0%;
   background: var(--accent);
+  border-radius: var(--radius-pill);
+  transition: width 0.2s ease;
 }
 
 .alert {
+  border: 1px solid var(--border);
   border-left: 3px solid var(--border);
-  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
   margin: 10px 0;
   font-size: 13px;
   background: var(--surface-alt);
@@ -298,9 +332,12 @@ select {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 4px;
   margin: 14px 0 16px;
-  gap: 2px;
+  gap: 4px;
 }
 .tabs::-webkit-scrollbar {
   display: none;
@@ -310,22 +347,23 @@ select {
   background: transparent;
   color: var(--text-muted);
   border: 1px solid transparent;
-  border-bottom: none;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
   flex: 0 0 auto;
-  padding: 8px 14px;
+  padding: 7px 14px;
   font: inherit;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .tab.active {
   color: var(--text);
-  background: var(--surface);
+  background: var(--surface-alt);
   border-color: var(--border);
-  margin-bottom: -1px;
-  border-bottom: 1px solid var(--surface);
+  font-weight: 600;
 }
 
 .metrics-grid {
@@ -338,8 +376,8 @@ select {
 .metric-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 2px;
-  padding: 12px;
+  border-radius: var(--radius-md);
+  padding: 14px;
 }
 
 .metric-label {
@@ -377,18 +415,24 @@ select {
 .stage-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 2px;
-  padding: 14px;
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
   margin-bottom: 10px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.08s ease;
 }
 
 .stage-card.clickable {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .stage-card.clickable:hover {
   border-color: var(--accent);
   background: var(--surface-alt);
+}
+
+.stage-card.clickable:active {
+  transform: scale(0.99);
 }
 
 .stage-detail-nav {
@@ -439,8 +483,8 @@ select {
 .badge {
   display: inline-block;
   border: 1px solid var(--border);
-  padding: 1px 7px;
-  border-radius: 2px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
   font-size: 11px;
   font-weight: 500;
 }
@@ -504,16 +548,20 @@ th {
   background: var(--surface-alt);
   color: var(--text-muted);
   border: 1px solid var(--border);
-  border-radius: 2px;
-  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .filter-chip.active {
-  color: var(--text);
+  color: var(--bg);
+  background: var(--text);
   border-color: var(--text);
+  font-weight: 500;
 }
 
 .saved-list {
@@ -530,8 +578,8 @@ th {
   gap: 8px;
   border: 1px solid var(--border);
   background: var(--bg);
-  padding: 10px 12px;
-  border-radius: 2px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
 }
 
 .signal-strip {
@@ -539,6 +587,7 @@ th {
   width: 100%;
   height: 16px;
   border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
   margin: 10px 0 14px;
   overflow: hidden;
 }
@@ -572,6 +621,7 @@ th {
   width: 100%;
   height: 440px;
   border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   background: var(--bg);
   overflow: hidden;
   touch-action: none;
@@ -595,8 +645,8 @@ th {
   max-width: 300px;
   background: var(--surface);
   border: 1px solid var(--border);
-  padding: 8px 10px;
-  border-radius: 2px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
   font-size: 12px;
 }
 
@@ -615,7 +665,7 @@ th {
 .footer {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--border);
   color: var(--text-muted);
   font-size: 12px;
@@ -668,34 +718,46 @@ th {
 }
 
 @media (max-width: 640px) {
+  .topbar {
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  }
   .privacy-note {
     display: none;
   }
   .container {
-    padding: 12px 10px 32px;
+    padding: 12px 12px 32px;
   }
   .panel {
-    padding: 13px 12px;
+    padding: 14px;
     margin-bottom: 12px;
   }
   .action-panel {
-    padding: 10px 12px;
+    padding: 12px 14px;
   }
   .options-details {
     padding: 0;
   }
   .options-summary {
-    padding: 12px;
-    min-height: 44px;
+    padding: 13px 14px;
+    min-height: 46px;
   }
   .options-body {
-    padding: 12px;
+    padding: 12px 14px 14px;
   }
   .btn,
   .btn-sm,
   .filter-chip,
   .tab {
-    min-height: 38px;
-    padding: 7px 12px;
+    min-height: 40px;
+    padding: 8px 13px;
+  }
+  .filter-chip {
+    padding: 7px 13px;
+  }
+  .stage-card {
+    padding: 13px 14px;
+  }
+  .metric-card {
+    padding: 12px 13px;
   }
 }

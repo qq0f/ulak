@@ -1,65 +1,94 @@
-# ULAK — Offline Route Briefing (Checkpoint 1 Web MVP)
+# ULAK
 
-**ULAK**, uzun mesafe yürüyüş `.gpx` rotalarını sunucusuz / cihaz içinde işleyip otomatik etaplara bölen, su/kamp/kaçış yolu risklerini çıkaran ve uçak modunda saklanan bir **rota brifing** uygulamasıdır.
+**Offline-first route briefing tool for long-distance hiking GPX & KML tracks.**
 
-- **Organic Maps tamamlayıcısıdır:** Canlı navigasyon için `enriched.gpx` çıktısı tek tıkla Organic Maps'e aktarılır.
-- **OPSEC / Gizlilik:** Sıfır sunucu, sıfır API key, sıfır telemetri. GPX dosyası cihazdan dışarı çıkmaz.
-- **Tasarım:** Anti-AI-slop, düz mat FOSS/OSM estetiği, sistem fontları, `tabular-nums`, koyu/açık tema, TR/EN.
+[![Build Android APK](https://github.com/qq0f/ulak/actions/workflows/build-apk.yml/badge.svg)](https://github.com/qq0f/ulak/actions/workflows/build-apk.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Web-lightgrey.svg)](https://github.com/qq0f/ulak/actions)
 
-## Hızlı Çalıştırma
+ULAK complements live navigation apps like **Organic Maps**. Use Organic Maps while walking; open ULAK before departure or in your tent to split a route into realistic daily stages, spot dry water gaps, check daylight windows, and estimate rural cellular signal — all **serverless and on-device**.
 
-Build adımı veya npm bağımlılığı yoktur:
+> **Zero telemetry · Zero accounts · Zero API keys.** Your GPX/KML files never leave your device.
+
+---
+
+## Key Features
+
+| Area | What ULAK does |
+| --- | --- |
+| **Smart Stage Splitting** | Naismith effort calculation with anchor snapping (`village` → `camp/shelter` → `water` → flat spot) and editable target hiking hours. |
+| **Water Carry Estimator** | Longest dry gap analysis with Naismith-based liter estimate (`cool` / `mild` / `hot` profiles + elevation bonus + 20% safety margin). |
+| **Offline Turkey Pack** | Bundled `132,377` OSM POIs (`data/tr-pois.json`) and `11,739` OpenCelliD cell towers (`data/tr-cells.json`) — works out of the box in airplane mode. |
+| **Hybrid Signal Model** | 3-band probability strip (`High` / `Uncertain` / `Likely dead zone`) combining OpenCelliD towers, OSM fallback, and village proximity. Includes TR operator filter (`TCELL · VF · TT`). |
+| **Global Cell Tiles** | Optional lazy-loaded `4° × 4°` OpenCelliD tiles via [`qq0f/ulak-cells`](https://qq0f.github.io/ulak-cells) (~55–280 KB per route; no bloat in the APK). |
+| **Daylight & Elevation** | Offline SunCalc sunrise/sunset/twilight (with regional DST estimation). Uses embedded GPX/KML elevation first; skips remote DEM calls when present. |
+| **Interactive Map & Export** | Pinch-to-zoom route map with POI filters. Exports Organic Maps-ready `enriched.gpx` and self-contained offline HTML reports. |
+| **Bilingual & Field-Ready** | Turkish & English UI, dark default + high-contrast daylight theme, no external fonts or trackers. |
+
+---
+
+## Download (Android APK)
+
+- **CI builds:** Open the latest green run in [**Actions → Build Android APK**](https://github.com/qq0f/ulak/actions/workflows/build-apk.yml) and download `ulak-1.0.0-debug.apk` from **Artifacts** (~6.5 MB).
+- **Releases & IzzyOnDroid:** Tagged releases (`v*`) attach an installable `.apk` directly to [**GitHub Releases**](https://github.com/qq0f/ulak/releases). Signing uses GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) so updates keep a consistent keystore.
+- **App ID:** `io.github.qq0f.ulak`
+- **Metadata:** `fastlane/metadata/android/{en-US,tr-TR}/`
+
+---
+
+## Run Locally (Web)
+
+No bundler or runtime dependencies are required:
 
 ```bash
-cd ~/Documents/projects/ulak
+git clone https://github.com/qq0f/ulak.git
+cd ulak
 python3 -m http.server 8080
 ```
 
-Tarayıcıda `http://127.0.0.1:8080` aç.
+Open `http://127.0.0.1:8080`.
 
-## Birim Testleri
+### Tests & Capacitor Web Bundle
 
 ```bash
-node tests/core.test.mjs
+npm test             # runs tests/core.test.mjs
+npm run build:www    # builds lightweight www/ bundle (excludes data/cells/)
 ```
 
-## Mimari (v1 Çekirdek)
+---
 
-- `src/gpx.js` — GPX okuma, temizleme, kopya/kopuk segment tespiti, ~120 m sadeleştirme, 22 km örtüşen API chunking.
-- `src/elevation.js` — Open-Meteo Elevation (Copernicus GLO-90, 100 koord batch) + GPX fallback + eğim profili / dik çıkış uyarıları.
-- `src/overpass.js` — Overpass API (`water`, `shelter`, `camp`, `village`, `road`, `tower`) mirror fallback + retry/backoff + OSM ID tekilleştirme.
-- `src/suncalc.js` — Bağımsız offline gün ışığı / gün batımı / alacakaranlık hesabı.
-- `src/analysis.js` — Naismith efor hesabı, akıllı etap bölme (köy → kamp/barınak → su → düz nokta), en uzun kuru aralık, **Su Taşıma Hesabı**, izole 3 bantlı sinyal olasılık modeli.
-- `src/storage.js` — IndexedDB offline önbellek.
-- `src/export.js` — Organic Maps uyumlu `enriched.gpx` ve tek dosyalık offline HTML raporu.
-- `src/i18n.js` — TR (varsayılan) ve EN dil desteği.
+## Architecture
 
-## Veri Kaynakları ve Sınırlar
+```text
+src/
+├── gpx.js         # GPX/KML parser, cleanup, simplification, API chunking
+├── elevation.js   # Open-Meteo Copernicus GLO-90 DEM + GPX elevation fallback
+├── overpass.js    # Overpass API with mirror fallback, backoff, OSM ID dedup
+├── tr-pack.js     # Bundled Turkey offline POI loader
+├── cell-pack.js   # Lazy-loaded global 4°×4° tiles + bundled TR cell fallback
+├── suncalc.js     # Standalone offline solar/twilight calculations
+├── analysis.js    # Naismith stage splitting, water carry, hybrid signal model
+├── map.js         # Lightweight canvas route map with pinch-to-zoom
+├── export.js      # enriched.gpx & self-contained offline HTML (Capacitor Share)
+├── storage.js     # IndexedDB offline route cache
+├── i18n.js        # TR / EN strings
+└── app.js         # UI state and event wiring
+```
 
-- **OSM / Overpass (`© OpenStreetMap contributors`):** Türkiye kırsalında su kaynakları eksik veya yazın kurumuş olabilir. Her raporda mevsimsel uyarı yer alır.
-- **Open-Meteo / Copernicus DEM (90m):** Non-commercial kullanım içindir. İnternet yoksa GPX içindeki yükseklik kullanılır.
-- **Sinyal olasılık modeli:** Kapsama garantisi değildir; kule, köy/yol ve yerel sırt-vadi yapısından üretilmiş ihtimal tahminidir.
+---
 
-## Yol Haritası
+## Data Sources & Caveats
 
-- **Checkpoint 1 (Mevcut):** Tarayıcıda çalışan tam analiz/bölme/offline kayıt/export hattı.
-- **Checkpoint 2:** Saha haritası görünümü (PMTiles / Leaflet) & gerçek GPX testleri sonrası UI iyileştirme.
-- **Checkpoint 3:** Capacitor + GitHub Actions (`build-apk.yml`) ile otomatik Android `.apk`.
+- **OpenStreetMap / Geofabrik** (`© OpenStreetMap contributors`, **ODbL**): Rural water sources may be unmapped or seasonal/dry in summer. Always verify critical water points locally.
+- **OpenCelliD** (`© OpenCelliD`, **CC BY-SA 4.0**): Signal bands are probability estimates from crowdsourced tower locations — never a coverage guarantee.
+- **Open-Meteo / Copernicus DEM (90m):** Used only when the track lacks embedded elevation and online fetch is enabled.
 
-## Android APK & IzzyOnDroid
+---
 
-- **App ID:** `io.github.qq0f.ulak`
-- **Build pipeline:** `.github/workflows/build-apk.yml` (Capacitor Android + Node 22 + Java 21).
-  - Normal `main` push: builds `ulak-<version>-debug.apk` as a workflow artifact (or signed release APK if keystore secrets are configured).
-  - Tag push (`v1.0.0`): publishes a GitHub Release with the `.apk` attached (IzzyOnDroid-compatible; tag matches `versionName`).
-- **Signing secrets (for signed release APK):** `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-- **Global cell tiles:** `data/cells/` (~71 MB, 875 files) is excluded from this repo and APK to keep both lightweight. Production/native builds lazy-load tiles from `https://qq0f.github.io/ulak-cells` (`window.ULAK_CELLS_BASE_URL`), falling back to bundled `data/tr-cells.json` offline in Turkey.
-- **Fastlane metadata:** `fastlane/metadata/android/{en-US,tr-TR}/`.
+## License
 
-## Lisans
+Source code is licensed under the [MIT License](LICENSE). Bundled datasets remain under their respective open data licenses above.
 
-MIT
+---
 
-## Data Sources & Attribution
-- Map/POI data: © OpenStreetMap contributors (ODbL), built from Geofabrik Turkey extract (`data/tr-pois.json`).
-- Estimated cell tower locations: © OpenCelliD (https://opencellid.org), licensed under CC BY-SA 4.0 (`data/tr-cells.json`). Gaps may reflect missing crowdsourced measurements rather than guaranteed lack of coverage.
+*Özet (TR):* **ULAK**, uzun mesafe GPX/KML rotalarını cihaz içinde işleyip akıllı etaplara bölen, su/kamp/kaçış yolu risklerini ve tahmini baz istasyonu sinyalini çıkaran sunucusuz bir çevrimdışı rota brifingi uygulamasıdır. Türkiye POI ve baz istasyonu verisi APK içinde gömülüdür; rota dosyaları cihazdan dışarı çıkmaz.
