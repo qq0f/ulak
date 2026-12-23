@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
-  <rect width="108" height="108" rx="22" fill="#14181e"/>
-  <path d="M 31.95 71.15 L 46.65 46.65 L 56.45 61.35 L 63.80 51.55 L 76.05 71.15 Z"
-        fill="none" stroke="#eef1f5" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="66.25" cy="41.75" r="4.90"
-          fill="none" stroke="#eef1f5" stroke-width="4.4"/>
+  <rect width="108" height="108" rx="24" fill="#14181e"/>
+  <path d="M 20 76 L 44 54 L 64 54 L 88 76"
+        fill="none" stroke="#62738a" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="54" y1="54" x2="54" y2="33" stroke="#eef1f5" stroke-width="4.8" stroke-linecap="round"/>
+  <circle cx="54" cy="31" r="4.4" fill="#4c93ff"/>
+  <path d="M 43 22 A 15 15 0 0 0 43 40" fill="none" stroke="#4c93ff" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M 65 22 A 15 15 0 0 1 65 40" fill="none" stroke="#4c93ff" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M 35 16 A 24 24 0 0 0 35 46" fill="none" stroke="#4c93ff" stroke-opacity="0.48" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 73 16 A 24 24 0 0 1 73 46" fill="none" stroke="#4c93ff" stroke-opacity="0.48" stroke-width="3" stroke-linecap="round"/>
 </svg>
