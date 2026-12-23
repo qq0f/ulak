@@ -3,7 +3,7 @@
 **ULAK**, uzun mesafe yürüyüş `.gpx` rotalarını sunucusuz / cihaz içinde işleyip otomatik etaplara bölen, su/kamp/kaçış yolu risklerini çıkaran ve uçak modunda saklanan bir **rota brifing** uygulamasıdır.
 
 - **Organic Maps tamamlayıcısıdır:** Canlı navigasyon için `enriched.gpx` çıktısı tek tıkla Organic Maps'e aktarılır.
-- **OPSEC / Gizlilik:** Sıfır sunucu, sıfır API key, sıfır telemetri. GPX dosyası cihazdan dışarı çıkmaz.
+- **Gizlilik:** Sıfır sunucu, sıfır API key, sıfır telemetri. GPX dosyası cihazdan dışarı çıkmaz.
 - **Tasarım:** Anti-AI-slop, düz mat FOSS/OSM estetiği, sistem fontları, `tabular-nums`, koyu/açık tema, TR/EN.
 
 ## Hızlı Çalıştırma
